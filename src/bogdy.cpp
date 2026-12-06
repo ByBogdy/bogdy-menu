@@ -96,8 +96,8 @@ const char* trc(const char* en) {
 // ---------------------------------------------------------------------------------------------
 namespace bogdy {
 namespace {
-typedef int(__cdecl* EngineMenuOpenFn)();
-typedef void(__cdecl* MenuHoldFn)(uint32_t);
+typedef int (*EngineMenuOpenFn)();
+typedef void (*MenuHoldFn)(uint32_t);
 EngineMenuOpenFn g_engineOpen = nullptr;
 MenuHoldFn g_hold = nullptr;
 bool g_looked = false, g_held = false;

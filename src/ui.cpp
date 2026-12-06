@@ -495,7 +495,7 @@ Layer layer() {
         const wchar_t* name = wcsrchr(path, L'\\');
         name = name ? name + 1 : path;
         const size_t len = wcslen(name);
-        const bool exe = len > 4 && _wcsicmp(name + len - 4, L".exe") == 0;
+        const bool exe = len > 4 && _wcsnicmp(name + len - 4, L".exe", 4) == 0;
         cached = int(_wcsnicmp(name, L"darner", 6) == 0 ? Layer::Darner
                      : _wcsnicmp(name, L"larp", 4) == 0 ? Layer::Larp
                      : exe && (_wcsnicmp(name, L"bogdy", 5) == 0 || _wcsnicmp(name, L"victory-amd", 11) == 0) ? Layer::Bogdy
