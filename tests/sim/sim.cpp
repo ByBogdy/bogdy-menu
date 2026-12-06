@@ -414,6 +414,7 @@ int main() {
     printf("== bookmarks with typed names\n");
     tap(VK_F7); frames(10);
     CHECK(open("Saved Locations"), "opened Saved Locations");
+    CHECK(selectRow("Save Current Location..."), "found Save Current Location");
     tap(VK_RETURN); frames(2);
     for (int i = 0; i < 8; ++i) tap(VK_BACK);  // clear the default name
     type("beach shot"); tap(VK_RETURN); frames(5);
@@ -454,8 +455,8 @@ int main() {
     CHECK(open("Menu Settings"), "opened Menu Settings");
     CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
     FILE* sf = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); bool acc = false;
-    if (sf) { while (fgets(buf, sizeof buf, sf)) acc = acc || strncmp(buf, "accent=1", 8) == 0; fclose(sf); }
-    CHECK(acc, "settings.ini has accent=1");
+    if (sf) { while (fgets(buf, sizeof buf, sf)) acc = acc || strncmp(buf, "accent=0", 8) == 0; fclose(sf); }
+    CHECK(acc, "settings.ini has accent=0 (Christmas wraps to Vice Violet)");
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 

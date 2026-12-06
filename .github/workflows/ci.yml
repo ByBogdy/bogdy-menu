@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (MSVC, build.bat)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin
+        shell: cmd
+        run: cmd /d /c "build.bat < nul"
+      - name: Layer check
+        run: python tools/check_layers.py
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: bogdy-menu-build
+          path: build/*.asi
+          if-no-files-found: error
+
+  sim:
+    name: Simulator test (Linux, g++)
+    runs-on: ubuntu-latest
+    env:
+      # ViceHook larp-support (what the shipped ViceHook.dll is built from); pinned for reproducible native checks.
+      VICEHOOK_REF: e64ffc95e5463583f800a0875e4b1e807792f47c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ACDevkit/vicehook
+          ref: ${{ env.VICEHOOK_REF }}
+          path: vicehook-sim
+      - name: Model name lists for the fake game
+        run: |
+          grep -v '^#' data/vehicles.txt | cut -d'|' -f2 | sed '/^$/d' > /tmp/veh_names.txt
+          grep -v '^#' data/peds.txt | cut -d'|' -f2 | sed '/^$/d' > /tmp/kits.txt
+      - name: Run the simulator
+        run: VICEHOOK="$GITHUB_WORKSPACE/vicehook-sim" sh tests/sim/run_sim.sh

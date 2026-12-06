@@ -1,4 +1,20 @@
-# Kerosene v0.8.1-alpha
+# Bogdy Menu
+
+**Bogdy Menu — based on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT).**
+A fork of Kerosene restyled and adapted for the VIctory-AMD (Bogdy) engine. Licences and third-party notices:
+[`CREDITS.md`](CREDITS.md) and [`LICENSE`](LICENSE). Not the official Kerosene; report Bogdy Menu problems
+[here](https://github.com/ByBogdy/bogdy-menu/issues).
+
+**Bogdy Menu — basado en [Kerosene](https://github.com/ACDevkit/Kerosene) de ACDevkit (MIT).**
+Un fork de Kerosene con otro estilo, adaptado al motor VIctory-AMD (Bogdy). Licencias y avisos de terceros:
+[`CREDITS.md`](CREDITS.md) y [`LICENSE`](LICENSE). No es el Kerosene oficial; los problemas de Bogdy Menu se
+reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
+
+---
+
+The upstream Kerosene README follows (kept for reference until our own docs replace it).
+
+## Kerosene v0.8.1-alpha (upstream)
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/9ac82f37-cba7-4ec7-a855-ece45b9c6f97" />
 
