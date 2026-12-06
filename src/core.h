@@ -134,6 +134,7 @@ enum class Badge : uint8_t { None, Exp, NA };
 struct Item {
     Type type = Type::Action;
     std::string label, desc;
+    std::string origin;        // Bogdy Menu: the menu a favourite / search-result copy came from ("" = this one)
     std::function<void()> fn;  // Action: on select. Toggle/Int/Float/List: after a change. Link: before entering.
     bool* b = nullptr;
     int* i = nullptr;
@@ -173,6 +174,7 @@ struct Menu {
 
 int create(const char* title, const char* image = nullptr);
 Menu& get(int id);
+int menuCount();
 void push(int id);
 void pop();
 void open();
@@ -207,7 +209,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
-    int accent = 5;             // Christmas (Limited), the holiday default
+    int accent = 6;             // Bogdy Noir (ui::kBogdyNoir), the Bogdy Menu default
     bool showLogo = true;
     float textNudge = 0.0f;
     bool experimental = true;   // allow features built on unverified natives
@@ -215,6 +217,11 @@ struct Settings {
     bool showHints = true;      // footer key hints
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
     int keys[4] = {0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
+    // Bogdy Menu
+    int language = 0;           // 0 auto (Windows / BOGDY_MENU_LANG), 1 English, 2 Spanish
+    bool padStick = false;      // left stick also navigates
+    int padDeadzone = 35;       // percent of full stick travel
+    bool padVerify = false;     // d-pad held only while the pad still reports it (EXP)
 };
 extern Settings settings;
 
@@ -229,10 +236,10 @@ const char* hotkeyIniKey(Hotkey h);         // "menu_key"
 std::string keyName(int vk);                // "F6", "Page Up"; "" for a key that can't be a hotkey
 int keyFromName(const std::string& name);   // keyName's inverse (case ignored; also 0x75); 0 if unknown
 bool reservedKey(int vk, std::string* who); // used by the emulator or ViceHook: who says by what
-enum class Layer : uint8_t { Victory, Darner, Larp };
+enum class Layer : uint8_t { Victory, Darner, Larp, Bogdy };  // Bogdy: the VIctory-AMD engine (victory-amd.exe, bogdy*.exe)
 Layer layer();                              // the layer the game runs in, by its program's name
 bool underDarner();                         // the game runs in darner (not VIctory)
-const char* layerName();                    // "VIctory", "darner", "larp (CNF)"
+const char* layerName();                    // "VIctory", "darner", "larp (CNF)", "VIctory-AMD (Bogdy)"
 // The next key pressed goes to `done` (0: Esc, cancelled), not to the menu. Runs on the UI fiber.
 void captureKey(std::function<void(int)> done);
 bool capturingKey();
@@ -246,6 +253,7 @@ int reloadThemes();                       // re-scan themes\ (also done whenever
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
+extern const int kBogdyNoir;
 }  // namespace ui
 
 // ============================================================================================
@@ -278,3 +286,5 @@ void tick(double now);
 void draw();
 void reset();      // Turn Everything Off / Unload: every visual off, Hide From Capture off
 }  // namespace visuals
+
+#include "bogdy.h"

@@ -20,11 +20,18 @@ jobs:
         run: cmd /d /c "build.bat < nul"
       - name: Layer check
         run: python tools/check_layers.py
-      - name: Upload build
+      - name: Spanish strings check
+        run: python tools/gen_i18n.py --check
+      - name: Package (BogdyMenu-<ver>-victory.zip with the SHA-pinned ViceHook.dll)
+        shell: cmd
+        run: cmd /d /c "release-bogdy.bat < nul"
+      - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: bogdy-menu-build
-          path: build/*.asi
+          name: bogdy-menu-package
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
           if-no-files-found: error
 
   sim:

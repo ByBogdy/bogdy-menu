@@ -1,0 +1,41 @@
+Bogdy Menu {VERSION} - based on Kerosene by ACDevkit (MIT)
+==========================================================
+
+ENGLISH
+-------
+Story mode only. Use at your own risk. Never use it online.
+
+Easiest: the VIctory-AMD launcher installs it for you (Mods > Mod menu > Bogdy Menu).
+
+By hand:
+1. Close the game.
+2. Copy everything inside the zip's "mods" folder (BogdyMenu.asi, ViceHook.dll and the BogdyMenu folder)
+   into your VIctory-AMD mods folder: %LOCALAPPDATA%\bogdy\mods (or the "mods" folder next to bogdy.exe).
+3. Remove the official Kerosene files from that folder first (Kerosene.asi): only one menu at a time.
+4. Start the game. A notification says "Bogdy Menu ... ready". F2 opens the menu (pad: RB + d-pad left).
+
+Keys under VIctory-AMD: F2 menu, F6 clean recording, F4 Ghost Observer, F11 noclip, Tab pins a row to
+Favourites. The engine keeps F1 (engine menu), F7, F8, F9 (performance) and F10 (settings).
+Language: Bogdy Menu > Language (Auto follows Windows).
+Uninstall: delete BogdyMenu.asi and the BogdyMenu folder (and ViceHook.dll if nothing else uses it).
+
+ESPAÑOL
+-------
+Solo modo historia. Úsalo bajo tu propia responsabilidad. Nunca lo uses online.
+
+Lo más fácil: el launcher de VIctory-AMD lo instala por ti (Mods > Menú de mods > Bogdy Menu).
+
+A mano:
+1. Cierra el juego.
+2. Copia todo lo que hay dentro de la carpeta "mods" del zip (BogdyMenu.asi, ViceHook.dll y la carpeta
+   BogdyMenu) en tu carpeta de mods de VIctory-AMD: %LOCALAPPDATA%\bogdy\mods (o la carpeta "mods" junto a bogdy.exe).
+3. Quita antes los archivos del Kerosene oficial de esa carpeta (Kerosene.asi): solo un menú a la vez.
+4. Inicia el juego. Una notificación dice "Bogdy Menu ... listo". F2 abre el menú (mando: RB + cruceta izquierda).
+
+Teclas con VIctory-AMD: F2 menú, F6 modo grabación limpia, F4 Observador fantasma, F11 noclip, Tab fija una
+fila en Favoritos. El motor se queda F1 (menú del motor), F7, F8, F9 (rendimiento) y F10 (ajustes).
+Idioma: Bogdy Menu > Idioma (Auto sigue a Windows).
+Desinstalar: borra BogdyMenu.asi y la carpeta BogdyMenu (y ViceHook.dll si nada más lo usa).
+
+Licences / Licencias: licenses\ (Kerosene MIT, ViceHook MIT, MinHook BSD-2, NativeDB and gtadb.org CC BY 4.0)
+and CREDITS.md.

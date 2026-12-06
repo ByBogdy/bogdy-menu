@@ -10,6 +10,38 @@ Un fork de Kerosene con otro estilo, adaptado al motor VIctory-AMD (Bogdy). Lice
 [`CREDITS.md`](CREDITS.md) y [`LICENSE`](LICENSE). No es el Kerosene oficial; los problemas de Bogdy Menu se
 reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
 
+## English
+
+A story-mode menu for **GTA VI** under the **VIctory-AMD** engine (it also runs under VIctory, darner and larp like
+Kerosene does), built on the ViceHook SDK. Offline only: it never touches online play.
+
+What Bogdy Menu adds to Kerosene 0.8.1-alpha:
+- **Bogdy Noir** (default) and **Bogdy Sunset** themes, the Bogdy Menu wordmark, the "based on Kerosene" credit.
+- **Spanish / English** menu (Bogdy Menu > Language; Auto follows Windows).
+- **VIctory-AMD keys**: F2 menu, F6 clean recording, F4 Ghost Observer, F11 noclip (the engine keeps F1, F7-F10).
+- **Favourites** (Tab pins any row), **Search Every Menu**, a **Bogdy Menu page** (engine version, keys, credits),
+  pad stick navigation with a deadzone.
+
+Install: the VIctory-AMD launcher does it for you (Mods > Mod menu > Bogdy Menu). By hand: copy the zip's `mods`
+folder contents (`BogdyMenu.asi`, `ViceHook.dll`, `BogdyMenu\`) into your VIctory-AMD mods folder; only one menu at a
+time (remove `Kerosene.asi`). Build: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
+
+## Español
+
+Un menú de modo historia para **GTA VI** con el motor **VIctory-AMD** (también funciona con VIctory, darner y larp
+como Kerosene), hecho sobre el SDK de ViceHook. Solo sin conexión: nunca toca el modo online.
+
+Lo que Bogdy Menu añade a Kerosene 0.8.1-alpha:
+- Temas **Bogdy Noir** (por defecto) y **Bogdy Sunset**, el logotipo de Bogdy Menu y el crédito "basado en Kerosene".
+- Menú en **español / inglés** (Bogdy Menu > Idioma; Auto sigue a Windows).
+- **Teclas de VIctory-AMD**: F2 menú, F6 grabación limpia, F4 observador fantasma, F11 noclip (el motor se queda F1, F7-F10).
+- **Favoritos** (Tab fija cualquier fila), **Buscar en todos los menús**, una **página Bogdy Menu** (versión del
+  motor, teclas, créditos), moverse con el stick del mando con zona muerta.
+
+Instalar: el launcher de VIctory-AMD lo hace por ti (Mods > Menú de mods > Bogdy Menu). A mano: copia el contenido
+de la carpeta `mods` del zip (`BogdyMenu.asi`, `ViceHook.dll`, `BogdyMenu\`) en tu carpeta de mods de VIctory-AMD;
+solo un menú a la vez (quita `Kerosene.asi`). Compilar: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
+
 ---
 
 The upstream Kerosene README follows (kept for reference until our own docs replace it).

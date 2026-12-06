@@ -1,3 +1,7 @@
+Bogdy Menu - based on Kerosene by ACDevkit (MIT)
+Kerosene: Copyright (c) 2026 the Kerosene authors. Bogdy Menu changes: Copyright (c) 2026 ByBogdy.
+Licence: licenses\BogdyMenu-Kerosene-LICENSE.txt. Credits: CREDITS.md.
+
 Third-party material in Kerosene
 ================================
 

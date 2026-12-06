@@ -25,11 +25,15 @@ void buildMenus() {
     const int timeM = world::buildTime();
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
+    const int bogdyM = bogdy::buildMenu();
 
     ui::get(creator).link("Saved Locations", marks, "Your named X, Y, Z bookmarks.");
     ui::get(pedM).link("Wardrobe (Jason & Lucia)", wardrobeM, "Every piece of clothing, hairstyle, tattoo and accessory in the game.");
     ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the peds around you.");
     ui::get(home)
+        .link("Bogdy Menu", bogdyM, "Language, favourites, search every menu, keys, pad options and credits.")
+        .link("Favourites", bogdy::favouritesMenu(), "Rows you pinned with Tab, from any page.")
+        .action("Search Every Menu...", "Type part of a row's name (English or Spanish): every page is searched.", [] { bogdy::startSearch(); })
         .link("Player", playerM, "God mode, invisibility, wanted level, run speed, vitals.")
         .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
         .link("Vehicle Spawner", spawner, "Every vehicle in the game by category, spawn inside, despawn previous.")
@@ -60,12 +64,13 @@ void uiMain() {
     buildMenus();
 
     const uint32_t ver = getGameVersion();
-    util::log("v%s loaded (game %u, ViceHook %06X)", KEROSENE_VERSION_STRING, ver, getHookVersion());
+    util::log("Bogdy Menu v%s (based on Kerosene %s) loaded (game %u, ViceHook %06X, layer %s)", BOGDY_MENU_VERSION_STRING,
+              KEROSENE_VERSION_STRING, ver, getHookVersion(), ui::layerName());
     if (ver != KEROSENE_GAME_BUILD)
-        util::notify("Kerosene v%s: untested game build %u (made for " KEROSENE_GAME_BUILD_STR ")", KEROSENE_VERSION_STRING, ver);
+        util::notify("Bogdy Menu v%s: untested game build %u (made for %s)", BOGDY_MENU_VERSION_STRING, ver, KEROSENE_GAME_BUILD_STR);
     else
-        util::notify("Kerosene v%s ready: %s opens the menu (pad: RB + d-pad left)", KEROSENE_VERSION_STRING,
-                     ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str());
+        util::notify("Bogdy Menu v%s ready (based on Kerosene by ACDevkit): %s opens the menu (pad: RB + d-pad left)",
+                     BOGDY_MENU_VERSION_STRING, ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str());
 
     bool recovered = false;
     double last = util::now();
