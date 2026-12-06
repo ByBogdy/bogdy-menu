@@ -6,6 +6,12 @@
 #
 # Writes build\ViceHook.dll. Nothing else is taken from the Kerosene zip.
 $ErrorActionPreference = 'Stop'
+# .NET hashing: Get-FileHash can be missing when Windows PowerShell starts from PowerShell 7.
+function Get-Sha256([string]$path) {
+    $fs = [IO.File]::OpenRead($path)
+    try { -join ([Security.Cryptography.SHA256]::Create().ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }) }
+    finally { $fs.Dispose() }
+}
 $root = Split-Path -Parent $PSScriptRoot
 $url = 'https://github.com/ACDevkit/Kerosene/releases/download/v0.8.1-alpha/Kerosene-0.8.1-alpha-victory-darner.zip'
 $zipSha = 'b7ecaa9d49f570d765e246aacfcf9a579d5c27071d528cc6b086c15599d8a3ca'
@@ -16,7 +22,7 @@ New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
     $zip = Join-Path $tmp 'kerosene.zip'
     Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+    $got = Get-Sha256 $zip
     if ($got -ne $zipSha) { throw "Kerosene zip SHA-256 mismatch: $got (expected $zipSha)" }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $z = [IO.Compression.ZipFile]::OpenRead($zip)
@@ -25,7 +31,7 @@ try {
         if (-not $entry) { throw 'mods/ViceHook.dll not in the Kerosene zip' }
         [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $build 'ViceHook.dll'), $true)
     } finally { $z.Dispose() }
-    $dll = (Get-FileHash -Algorithm SHA256 (Join-Path $build 'ViceHook.dll')).Hash.ToLower()
+    $dll = Get-Sha256 (Join-Path $build 'ViceHook.dll')
     Write-Output "build\ViceHook.dll  sha256:$dll  (from Kerosene 0.8.1-alpha, zip sha256:$zipSha)"
 } finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

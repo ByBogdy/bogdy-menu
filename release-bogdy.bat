@@ -9,13 +9,15 @@ rem   mods\BogdyMenu.asi, mods\ViceHook.dll, mods\BogdyMenu\ (data), licenses\, 
 rem (release.bat is upstream Kerosene's script, kept unchanged for merges.)
 setlocal EnableExtensions
 cd /d "%~dp0"
+rem Started from PowerShell 7, Windows PowerShell would inherit its module path and miss its own cmdlets.
+set "PSModulePath="
 
 set "VER="
 for /f "tokens=3" %%V in ('findstr /c:"BOGDY_MENU_VERSION_STRING" src\version.h') do set "VER=%%~V"
 if not defined VER (echo Could not read BOGDY_MENU_VERSION_STRING from src\version.h & goto fail)
 echo Bogdy Menu %VER%
 
-cmd /d /c "build.bat < nul"
+cmd /d /c ""%~dp0build.bat" < nul"
 if errorlevel 1 goto fail
 if not exist build\BogdyMenu.asi (echo build\BogdyMenu.asi is missing & goto fail)
 
@@ -40,10 +42,10 @@ copy /y sdk\vicehook\LICENSE "%STAGE%\licenses\ViceHook-LICENSE.txt" >nul || got
 copy /y sdk\vicehook\NOTICE.md "%STAGE%\licenses\ViceHook-NOTICE.md" >nul || goto fail
 copy /y release\THIRD-PARTY.txt "%STAGE%\licenses\THIRD-PARTY.txt" >nul || goto fail
 copy /y release\INSTALL-bogdy.txt "%STAGE%\INSTALL.txt" >nul || goto fail
-powershell -NoProfile -Command "$p='%STAGE%\INSTALL.txt'; (Get-Content -Raw -Encoding UTF8 $p).Replace('{VERSION}','%VER%') | Set-Content -NoNewline -Encoding UTF8 $p" || goto fail
+powershell -NoProfile -Command "$p='%STAGE%\INSTALL.txt'; [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace('{VERSION}','%VER%'))" || goto fail
 
 tar -a -c -f "%~dp0dist\%NAME%.zip" -C "%STAGE%" INSTALL.txt CREDITS.md CHANGELOG.md mods licenses || goto fail
-powershell -NoProfile -Command "$h=(Get-FileHash -Algorithm SHA256 '%~dp0dist\%NAME%.zip').Hash.ToLower(); Set-Content -NoNewline -Encoding ASCII '%~dp0dist\%NAME%.zip.sha256' ($h + '  %NAME%.zip'); 'dist\%NAME%.zip  sha256:' + $h" || goto fail
+powershell -NoProfile -Command "$fs=[IO.File]::OpenRead('%~dp0dist\%NAME%.zip'); $h=-join ([Security.Cryptography.SHA256]::Create().ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }); $fs.Dispose(); [IO.File]::WriteAllText('%~dp0dist\%NAME%.zip.sha256', $h + '  %NAME%.zip'); 'dist\%NAME%.zip  sha256:' + $h" || goto fail
 echo Made dist\%NAME%.zip
 exit /b 0
 
