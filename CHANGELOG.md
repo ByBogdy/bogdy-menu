@@ -13,7 +13,7 @@ Added
   like the official Kerosene. Data folder `BogdyMenu\` and `BogdyMenu.asi`, so both menus can sit on one disk.
 - **Bogdy Noir** (default) and **Bogdy Sunset** built-in themes: graphite + champagne gold like the VIctory-AMD F1
   overlay, and the launcher's gold and sunset pink. Christmas (Limited) and the other Kerosene themes stay.
-- **VIctory-AMD layer** (`bogdy*.exe`, or `BOGDY_MENU_LAYER=bogdy`): automatic keys F2 menu, F6 clean recording,
+- **VIctory-AMD layer** (`victory-amd.exe` or `bogdy*.exe`, or `BOGDY_MENU_LAYER=bogdy`): automatic keys F2 menu, F6 clean recording,
   F4 Ghost Observer, F11 noclip; F1, F7, F8, F9 and F10 are reported as the engine's keys if you pick them.
 - **Engine handshake (optional)**: when the engine exports `bogdy_engine_menu_open`, the menu won't open over the
   engine's F1 menu; when it exports `bogdy_menu_hold(mask)`, the menu asks it every frame to hold the pad buttons and

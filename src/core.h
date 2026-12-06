@@ -236,7 +236,7 @@ const char* hotkeyIniKey(Hotkey h);         // "menu_key"
 std::string keyName(int vk);                // "F6", "Page Up"; "" for a key that can't be a hotkey
 int keyFromName(const std::string& name);   // keyName's inverse (case ignored; also 0x75); 0 if unknown
 bool reservedKey(int vk, std::string* who); // used by the emulator or ViceHook: who says by what
-enum class Layer : uint8_t { Victory, Darner, Larp, Bogdy };  // Bogdy: the VIctory-AMD engine (bogdy*.exe)
+enum class Layer : uint8_t { Victory, Darner, Larp, Bogdy };  // Bogdy: the VIctory-AMD engine (victory-amd.exe, bogdy*.exe)
 Layer layer();                              // the layer the game runs in, by its program's name
 bool underDarner();                         // the game runs in darner (not VIctory)
 const char* layerName();                    // "VIctory", "darner", "larp (CNF)", "VIctory-AMD (Bogdy)"

@@ -485,7 +485,8 @@ double g_captureSince = 0;
 int g_swallowUp = 0;        // the captured key: its release is not a press for the menu
 }  // namespace
 
-// The layer, by the name of the program the game runs in: darner*.exe, larp.exe (listed as CNF), else VIctory.
+// The layer, by the name of the program the game runs in: darner*.exe, larp.exe (listed as CNF), VIctory-AMD
+// (victory-amd.exe as the launcher ships it, or bogdy*.exe from source), else VIctory.
 Layer layer() {
     static int cached = -1;
     if (cached < 0) {
@@ -497,7 +498,8 @@ Layer layer() {
         const bool exe = len > 4 && _wcsicmp(name + len - 4, L".exe") == 0;
         cached = int(_wcsnicmp(name, L"darner", 6) == 0 ? Layer::Darner
                      : _wcsnicmp(name, L"larp", 4) == 0 ? Layer::Larp
-                     : exe && _wcsnicmp(name, L"bogdy", 5) == 0 ? Layer::Bogdy : Layer::Victory);
+                     : exe && (_wcsnicmp(name, L"bogdy", 5) == 0 || _wcsnicmp(name, L"victory-amd", 11) == 0) ? Layer::Bogdy
+                     : Layer::Victory);
         // BOGDY_MENU_LAYER=bogdy|victory|darner|larp overrides the detection (tests, renamed hosts).
         char forced[16] = {};
         if (GetEnvironmentVariableA("BOGDY_MENU_LAYER", forced, sizeof(forced)) > 0) {
