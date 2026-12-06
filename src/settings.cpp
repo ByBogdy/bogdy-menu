@@ -46,19 +46,26 @@ void load() {
     ui::reloadThemes();
     s.accent = std::max(0, std::min(ui::themeCount() - 1, ini.geti("accent", s.accent)));
     if (int t = ui::themeByFile(ini.get("theme_file")); t >= 0) s.accent = t;  // custom themes are kept by file name
-    // The 2026 holiday edition starts in the Christmas theme once; a theme picked after that is kept.
-    if (!ini.geti("holiday_2026", 0)) s.accent = ui::kChristmasAccent;
+    // Bogdy Menu starts in Bogdy Noir (no forced holiday theme); Christmas (Limited) stays in the list.
     s.showLogo = ini.geti("show_logo", s.showLogo) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
+    {
+        const std::string l = util::lower(util::trim(ini.get("language", "auto")));
+        s.language = l == "en" || l == "english" ? 1 : l == "es" || l == "spanish" || l == "espanol" ? 2 : 0;
+        i18n::setChoice(s.language);
+    }
+    s.padStick = ini.geti("pad_stick_nav", s.padStick) != 0;
+    s.padDeadzone = std::max(10, std::min(90, ini.geti("pad_deadzone", s.padDeadzone)));
+    s.padVerify = ini.geti("pad_dpad_check", s.padVerify) != 0;
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
         const ui::Hotkey h = ui::Hotkey(i);
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
         s.keys[i] = (v.empty() || v == "auto") ? 0 : ui::keyFromName(v);
         if (!s.keys[i] && !v.empty() && v != "auto")
-            util::log("settings: %s = %s is not a key Kerosene can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
+            util::log("settings: %s = %s is not a key Bogdy Menu can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
                       ui::keyName(ui::autoHotkey(h)).c_str());
     }
     // Clean recording mode always starts off, so a fresh game never hides the menu's notifications.
@@ -79,11 +86,15 @@ void save() {
     ini.seti("pricedown_headings", s.pricedown);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
+    ini.set("language", s.language == 1 ? "en" : s.language == 2 ? "es" : "auto");
+    ini.seti("pad_stick_nav", s.padStick);
+    ini.seti("pad_deadzone", s.padDeadzone);
+    ini.seti("pad_dpad_check", s.padVerify);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
-    ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
+    ini.save(path(), "# Bogdy Menu settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
-                     "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9; F6/F10/F9 under darner; F7/F8/F6 under larp)\n");
+                     "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9; F6/F10/F9 under darner; F7/F8/F6 under larp; F2/F6/F4 under VIctory-AMD)\n");
 }
 
 int buildMenu() {
@@ -100,29 +111,29 @@ int buildMenu() {
         .real("Position Y", &s.y, 0.0f, 0.40f, 0.005f, "%.3f", "Vertical position (0 = top edge).", persist)
         .real("Menu Width", &s.width, 0.20f, 0.34f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
         .list("Accent Color", &s.accent, accents, "Neon accent for the selection bar, sliders and gradients. Christmas (Limited) adds snow and twinkling lights. "
-              "Custom themes: drop a .ini file in Kerosene\\themes and it's listed here (see themes\\README.txt). "
+              "Custom themes: drop a .ini file in BogdyMenu\\themes and it's listed here (see themes\\README.txt). "
               "A theme file you're editing is re-read as soon as you save it.", persist)
-        .action("Reload Themes", "Re-scan Kerosene\\themes for theme files (also done every time the menu opens).", [] {
+        .action("Reload Themes", "Re-scan BogdyMenu\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
         })
-        .toggle("Show Logo Banner", &s.showLogo, "The Kerosene banner (Kerosene\\banner.png) in the header, or the drawn wordmark.", persist)
+        .toggle("Show Logo Banner", &s.showLogo, "Your own banner (BogdyMenu\\banner.png) in the header, or the drawn Bogdy Menu wordmark.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
         .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
-                "For OBS: while the menu is closed, Kerosene draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
+                "For OBS: while the menu is closed, Bogdy Menu draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording and Ghost Observer. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
-        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the Kerosene folder.", [] {
+        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the BogdyMenu folder.", [] {
             models::load();
             bookmarks::load();
             locations::load();
             util::notify("Data files reloaded");
         })
-        .action("Turn Everything Off", "Switch off every Kerosene effect: player, world, visuals, NPC, freecam, noclip.", [] {
+        .action("Turn Everything Off", "Switch off every Bogdy Menu effect: player, world, visuals, NPC, freecam, noclip.", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -130,7 +141,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
-            util::notify("All Kerosene effects off");
+            util::notify("All Bogdy Menu effects off");
         })
         .action("Reset UI", "Default position, size and colours.", [] {
             ui::Settings keep = ui::settings;
@@ -140,7 +151,7 @@ int buildMenu() {
             save();
             util::notify("Menu UI reset");
         })
-        .action("Unload Kerosene", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
+        .action("Unload Bogdy Menu", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -150,7 +161,7 @@ int buildMenu() {
             npc::reset();
             ui::close();
             g_unloaded = true;
-            util::notify("Kerosene unloaded");
+            util::notify("Bogdy Menu unloaded");
         })
         .link("About", about, "Version, credits and licences.");
 
@@ -192,7 +203,7 @@ int buildMenu() {
                     return ui::settings.keys[int(h)] ? name : name + " (auto)";
                 });
         }
-        m.action("Reset Hotkeys", "Back to automatic: F7 / F8 / F9 / F11 under VIctory, F6 / F10 / F9 / F11 under darner (it uses F7 and F8), "
+        m.action("Reset Hotkeys", "Back to automatic: F2 / F6 / F4 / F11 under VIctory-AMD (it uses F1 and F7-F10), F7 / F8 / F9 / F11 under VIctory, F6 / F10 / F9 / F11 under darner (it uses F7 and F8), "
                  "F7 / F8 / F6 / F11 under larp (it uses F9 and F10).", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
@@ -203,13 +214,13 @@ int buildMenu() {
             })
             .info("Pad", "On a pad the menu opens with RB + d-pad left (R1 + left on PlayStation). Not changeable.",
                   [] { return std::string("RB + Left"); })
-            .info("Emulator", "The automatic keys depend on it: darner uses F1-F3, F7 and F8 for its own menus, larp F9 and F10.",
+            .info("Emulator", "The automatic keys depend on it: VIctory-AMD uses F1 and F7-F10, darner F1-F3, F7 and F8, larp F9 and F10.",
                   [] { return std::string(ui::layerName()); });
     };
 
     ui::get(diag).rebuild = [](ui::Menu& m) {
-        m.info("Kerosene", "Plugin version.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
-            .info("Game Build", "Kerosene was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
+        m.info("Bogdy Menu", "Plugin version (based on Kerosene " KEROSENE_VERSION_STRING ").", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+            .info("Game Build", "Bogdy Menu (Kerosene " KEROSENE_VERSION_STRING ") was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
                 uint32_t v = getGameVersion();
                 return v == KEROSENE_GAME_BUILD ? std::string(KEROSENE_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
             })
@@ -234,12 +245,13 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Kerosene", "A story-mode menu for GTA VI under VIctory, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
+        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". A story-mode menu for GTA VI under VIctory-AMD, built on the ViceHook SDK.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+        .info("Kerosene", "The menu Bogdy Menu is based on, by ACDevkit: github.com/ACDevkit/Kerosene (MIT). Copyright (c) 2026 the Kerosene authors.", [] { return std::string(KEROSENE_VERSION_STRING); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
         .info("Model Names", "Public GTA VI name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
-        .info("Offline Only", "Story mode only. Kerosene never touches online play.");
+        .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
     return id;
 }
 

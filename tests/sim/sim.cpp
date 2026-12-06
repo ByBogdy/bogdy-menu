@@ -23,7 +23,7 @@ std::string simPath(const wchar_t* w) {
     return s;
 }
 DWORD GetModuleFileNameW(HMODULE, wchar_t* b, DWORD) {
-    std::string p = g_root + "mods/Kerosene.asi";
+    std::string p = g_root + "mods/BogdyMenu.asi";
     for (size_t i = 0; i <= p.size(); ++i) b[i] = wchar_t(i < p.size() ? p[i] : 0);
     return DWORD(p.size());
 }
@@ -236,7 +236,7 @@ static bool selectRow(const std::string& label, int maxSteps = 400) {
         FILE* f = fopen(tmp.c_str(), "r"); char line[2048]; bool found = false;
         while (fgets(line, sizeof line, f)) {
             float x, y, sz; unsigned col; int al; char txt[1024] = {0};
-            if (sscanf(line, "T %f %f %f %x %d %1023[^\n]", &x, &y, &sz, &col, &al, txt) == 6 && std::fabs(sz - 0.018f) < 1e-4 && col == 0xFFFFFFFFu && al == 0)
+            if (sscanf(line, "T %f %f %f %x %d %1023[^\n]", &x, &y, &sz, &col, &al, txt) == 6 && std::fabs(sz - 0.018f) < 1e-4 && (col == 0xFFFFFFFFu || col == 0xF0EADCFFu || col == 0xF6EEFCFFu) && al == 0)
                 if (std::string(txt).rfind(label, 0) == 0) found = true;
         }
         fclose(f);
@@ -419,7 +419,7 @@ int main() {
     for (int i = 0; i < 8; ++i) tap(VK_BACK);  // clear the default name
     type("beach shot"); tap(VK_RETURN); frames(5);
     shot("09_bookmarks");
-    FILE* bf = fopen((g_root + "mods/Kerosene/bookmarks.txt").c_str(), "r"); bool saved = false;
+    FILE* bf = fopen((g_root + "mods/BogdyMenu/bookmarks.txt").c_str(), "r"); bool saved = false;
     if (bf) { while (fgets(buf, sizeof buf, bf)) { float x, y, z; if (sscanf(buf, "beach shot|%f|%f|%f", &x, &y, &z) == 3)
         saved = std::fabs(x - playerPos().x) < 0.01f && std::fabs(y - playerPos().y) < 0.01f && std::fabs(z - playerPos().z) < 0.01f; } fclose(bf); }
     CHECK(saved, "bookmark \"beach shot\" written with its coordinates");
@@ -454,11 +454,39 @@ int main() {
     tap(VK_F7); frames(5);
     CHECK(open("Menu Settings"), "opened Menu Settings");
     CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
-    FILE* sf = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); bool acc = false;
-    if (sf) { while (fgets(buf, sizeof buf, sf)) acc = acc || strncmp(buf, "accent=0", 8) == 0; fclose(sf); }
-    CHECK(acc, "settings.ini has accent=0 (Christmas wraps to Vice Violet)");
+    FILE* sf = fopen((g_root + "mods/BogdyMenu/settings.ini").c_str(), "r"); bool acc = false;
+    if (sf) { while (fgets(buf, sizeof buf, sf)) acc = acc || strncmp(buf, "accent=7", 8) == 0; fclose(sf); }
+    CHECK(acc, "settings.ini has accent=7 (Bogdy Noir -> Bogdy Sunset)");
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
+
+    printf("== Bogdy Menu: language, favourites, search\n");
+    for (int i = 0; i < 6; ++i) tap(VK_BACK);
+    frames(5);
+    tap(VK_F7); frames(10);
+    CHECK(open("Bogdy Menu"), "opened the Bogdy Menu page");
+    CHECK(selectRow("Language"), "found Language");
+    tap(VK_RIGHT); frames(2); tap(VK_RIGHT); frames(2);
+    CHECK(selectRow("Idioma", 1), "Spanish: the Language row now reads Idioma");
+    { FILE* lf = fopen((g_root + "mods/BogdyMenu/settings.ini").c_str(), "r"); bool es = false;
+      if (lf) { while (fgets(buf, sizeof buf, lf)) es = es || strncmp(buf, "language=es", 11) == 0; fclose(lf); }
+      CHECK(es, "settings.ini has language=es"); }
+    tap(VK_RIGHT); frames(2);
+    CHECK(selectRow("Language", 1), "Auto on an English Windows: back to Language");
+    tap(VK_TAB); frames(2);
+    { FILE* ff = fopen((g_root + "mods/BogdyMenu/favourites.txt").c_str(), "r"); bool pin = false;
+      if (ff) { while (fgets(buf, sizeof buf, ff)) pin = pin || strncmp(buf, "Bogdy Menu|Language", 19) == 0; fclose(ff); }
+      CHECK(pin, "Tab pinned the Language row to favourites.txt"); }
+    CHECK(open("Favourites"), "opened Favourites");
+    CHECK(selectRow("* Language", 3), "the pinned row is listed (marked *)");
+    tap(VK_BACK); frames(3);
+    CHECK(selectRow("Search Every Menu..."), "found Search Every Menu");
+    tap(VK_RETURN); frames(2);
+    for (int i = 0; i < 4; ++i) tap(VK_BACK);
+    type("noclip"); tap(VK_RETURN); frames(5);
+    CHECK(selectRow("Noclip", 20), "search for noclip finds the Noclip row");
+    for (int i = 0; i < 4; ++i) tap(VK_BACK);
+    frames(5);
 
     printf("== native argument counts vs NativeDB\n");
     if (g_argMismatch.empty()) CHECK(true, "every native call pushed the cell count the NativeDB lists");

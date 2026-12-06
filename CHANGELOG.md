@@ -1,4 +1,37 @@
-# Kerosene changelog
+# Bogdy Menu changelog
+
+Bogdy Menu is a fork of [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT). Our versions are
+`BOGDY_MENU_VERSION_STRING` in `src/version.h`; the Kerosene release each one is based on is `KEROSENE_VERSION_STRING`.
+Kerosene's own changelog follows ours, unchanged.
+
+## Bogdy Menu 0.1.0 (2026-12-06) - based on Kerosene 0.8.1-alpha
+
+Added
+- **Bogdy Menu name and credit**: banner wordmark "BOGDY / MENU", "based on Kerosene" under it on every theme, start
+  notification "Bogdy Menu v0.1.0 ready (based on Kerosene by ACDevkit)", About and Credits pages with every licence,
+  `CREDITS.md`. The kerosene.gg line and the Kerosene logo art are gone (`data\banner.png`, `art\`): we must not look
+  like the official Kerosene. Data folder `BogdyMenu\` and `BogdyMenu.asi`, so both menus can sit on one disk.
+- **Bogdy Noir** (default) and **Bogdy Sunset** built-in themes: graphite + champagne gold like the VIctory-AMD F1
+  overlay, and the launcher's gold and sunset pink. Christmas (Limited) and the other Kerosene themes stay.
+- **VIctory-AMD layer** (`bogdy*.exe`, or `BOGDY_MENU_LAYER=bogdy`): automatic keys F2 menu, F6 clean recording,
+  F4 Ghost Observer, F11 noclip; F1, F7, F8, F9 and F10 are reported as the engine's keys if you pick them.
+- **Engine handshake (optional)**: when the engine exports `bogdy_engine_menu_open`, the menu won't open over the
+  engine's F1 menu; when it exports `bogdy_menu_hold(mask)`, the menu asks it every frame to hold the pad buttons and
+  keyboard navigation keys it is using, so they don't reach the game. Without the exports nothing changes.
+- **Spanish / English** (Bogdy Menu > Language: Auto follows Windows or `BOGDY_MENU_LANG`, English, Espanol): row
+  names, page titles, notifications, footer, main descriptions. Built from `tools/i18n_es.py`.
+- **Bogdy Menu page**: version, Kerosene base, engine and its version, language, key cheat-sheet, pad options,
+  credits. **Favourites** (Tab pins / unpins any row) and **Search Every Menu**.
+- **Pad options**: left stick navigation with a deadzone (default off, 35 %), and an experimental d-pad release check
+  for a menu that keeps scrolling by itself.
+- CI: build, layer check, Spanish strings check, the simulator, and the release zip
+  `BogdyMenu-<ver>-victory.zip` (+ `.sha256`) with the exact `ViceHook.dll` of the official Kerosene 0.8.1-alpha
+  release (zip SHA-256 pinned in `tools\fetch_vicehook.ps1`).
+
+Fixed
+- Simulator: copies the data subfolders, and picks Save Current Location by name.
+
+# Kerosene changelog (upstream)
 
 Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
 

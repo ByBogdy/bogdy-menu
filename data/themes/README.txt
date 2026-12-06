@@ -55,7 +55,7 @@ ON / OFF  (1 or 0)
   snow, lights, candy_cane    the Christmas effects (lights need the xmas folder)
   row_stripes = 1             every-other-row shading
   banner_lines = 1            the accent lines across the bottom of the banner
-  show_site = 1               "kerosene.gg" in the banner
+  show_site = 1               unused in Bogdy Menu (the "based on Kerosene" credit is always drawn)
   show_version = 1            version in the banner
   page_title_images = 1       the stylised page-title images (0: plain text titles)
   selection_bar = 1           the accent bar on the left of the selected row

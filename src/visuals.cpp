@@ -808,7 +808,7 @@ int buildMenu() {
     ui::get(recM)
         .toggle("Hide From Capture", &S.hideCapture,
                 "You still see the menu and visuals, but screen recordings, display capture (OBS), screenshots and screen "
-                "sharing don't. Windows 10 2004 or later. OBS Game Capture never records Kerosene anyway: it draws in its own window.",
+                "sharing don't. Windows 10 2004 or later. OBS Game Capture never records Bogdy Menu anyway: it draws in its own window.",
                 [] { ui::hideFromCapture(S.hideCapture); save(); })
         .exp()
         .val([] {
@@ -818,7 +818,7 @@ int buildMenu() {
         })
         .toggle("Show In Clean Mode", &S.showInClean,
                 "Keep drawing the visuals while Clean Recording Mode is on. Use it with Hide From Capture, or they will be recorded.", sv)
-        .info("Clean Recording Mode", "Hides everything Kerosene draws (menu closed). Switch it with its hotkey or in Menu Settings.",
+        .info("Clean Recording Mode", "Hides everything Bogdy Menu draws (menu closed). Switch it with its hotkey or in Menu Settings.",
               [] { return std::string(ui::settings.cleanMode ? "On" : "Off") + "  (" + ui::keyName(ui::hotkey(ui::Hotkey::CleanMode)) + ")"; });
 
     const int id = ui::create("Visuals");

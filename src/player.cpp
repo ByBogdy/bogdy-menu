@@ -145,7 +145,7 @@ int buildMenu() {
             util::notify("Wanted level %d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
         })
         .info("Cash", "Read only: your story character's wallet, as the game's inventory reports it (refreshed twice a second). "
-              "Kerosene can't change it: no native writes the wallet. n/a while it can't be read.", cashText).exp()
+              "Bogdy Menu can't change it: no native writes the wallet. n/a while it can't be read.", cashText).exp()
         .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
         .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Faster walking, running and sprinting on foot. GTA VI drives on-foot speed from animation and ignores move rates above 1.15, so the gain tops out around +15-20%.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })

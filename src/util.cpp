@@ -24,22 +24,30 @@ void log(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[BogdyMenu] ") + buf).c_str());
 }
 
 void notify(const char* f, ...) {
     char buf[512];
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), f, ap);
+    vsnprintf(buf, sizeof(buf), i18n::trc(f), ap);  // Bogdy Menu: Spanish when it is in effect
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[BogdyMenu] ") + buf).c_str());
     if (!ui::settings.cleanMode) showNotification(buf);
 }
 
 std::string upper(std::string s) {
-    for (char& c : s)
+    for (size_t i = 0; i < s.size(); ++i) {
+        char& c = s[i];
         if (c >= 'a' && c <= 'z') c = char(c - 32);
+        // Bogdy Menu: Spanish letters in UTF-8 (a e i o u with accent, n with tilde, u with diaeresis): C3 xx
+        else if (uint8_t(c) == 0xC3 && i + 1 < s.size()) {
+            const uint8_t n = uint8_t(s[i + 1]);
+            if (n == 0xA1 || n == 0xA9 || n == 0xAD || n == 0xB3 || n == 0xBA || n == 0xB1 || n == 0xBC) s[i + 1] = char(n - 0x20);
+            ++i;
+        }
+    }
     return s;
 }
 
@@ -195,11 +203,8 @@ std::wstring moduleDir() {
 std::wstring dataDir() {
     static std::wstring dir;
     if (dir.empty()) {
-        dir = moduleDir() + L"Kerosene\\";
-        // Before the Kerosene rename the folder was ViceVI: move it so settings, bookmarks and outfits carry over.
-        const std::wstring old = moduleDir() + L"ViceVI";
-        if (GetFileAttributesW(dir.c_str()) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(old.c_str()) != INVALID_FILE_ATTRIBUTES)
-            MoveFileW(old.c_str(), dir.substr(0, dir.size() - 1).c_str());
+        // Bogdy Menu keeps its data in BogdyMenu\ so it can sit beside an official Kerosene\ folder.
+        dir = moduleDir() + L"BogdyMenu\\";
         CreateDirectoryW(dir.c_str(), nullptr);
     }
     return dir;

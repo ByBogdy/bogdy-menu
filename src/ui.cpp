@@ -38,6 +38,8 @@ const Accent kAccents[] = {
     {"Sunset Drive", 0xFF8A3DFF, 0xFF3E7EFF},
     {"Miami Mint", 0x3CF5BEFF, 0x2EE6FFFF},
     {"Christmas (Limited)", 0xFF3B4EFF, 0x34D67AFF},  // holiday edition: banner, snow and lights in drawHoliday()
+    {"Bogdy Noir", 0xC9A961FF, 0xE4C88CFF},           // Bogdy Menu default: the engine's F1 overlay (graphite + champagne gold)
+    {"Bogdy Sunset", 0xFFD36BFF, 0xFF3D8BFF},         // the VIctory-AMD launcher's gold and sunset pink
 };
 
 // Everything a theme file (Kerosene\themes\*.ini) can set. X(variable, default, key in the theme file).
@@ -73,9 +75,35 @@ constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
 }  // namespace th
 }  // namespace
 
-const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)"};
-const int kAccentCount = 6;
+const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)",
+                                    "Bogdy Noir", "Bogdy Sunset"};
+const int kAccentCount = 8;
 const int kChristmasAccent = 5;
+const int kBogdyNoir = 6;
+const int kBogdySunset = 7;
+
+// Bogdy Noir / Bogdy Sunset: full palettes (the other built-in themes only change the accents).
+namespace {
+void applyBogdyPalette(int idx) {
+    // Noir ground shared by both: graphite, ivory text, hairlines, gold used sparingly.
+    th::BannerTop = 0x141317FF;   th::BannerBottom = 0x0A0A0CFF;
+    th::TitleBar = 0x111014F5;    th::CrumbBar = 0x0E0D10F0;    th::Panel = 0x141317E6;
+    th::RowStripe = 0xFFFFFF05;   th::DescBg = 0x0C0C0EF0;      th::FooterBg = 0x0C0C0EF5;
+    th::Track = 0x211F1DFF;       th::Text = 0xC0BCB4FF;        th::TextSel = 0xF0EADCFF;
+    th::TextDim = 0x928E86FF;     th::TextMuted = 0x6E6A63FF;
+    th::On = 0x96C69EFF;          th::Off = 0x928E86FF;         th::TrackOff = 0x211F1DFF;
+    th::Exp = 0xE0AA62FF;         th::NA = 0xDC7C6EFF;
+    th::Sel = 0;                  th::Border = 0x3A342BFF;      th::BorderPx = 1.f;
+    th::Glow = 0xC9A96120;        th::GlowPx = 6.f;
+    if (idx == kBogdySunset) {  // launcher palette: deep violet ground, warm text, gold + pink
+        th::BannerTop = 0x120A1FFF;   th::BannerBottom = 0x07040DFF;
+        th::TitleBar = 0x0D0717F5;    th::CrumbBar = 0x120A1FF0;    th::Panel = 0x0B0614E6;
+        th::Text = 0xE6DDEFFF;        th::TextSel = 0xF6EEFCFF;     th::TextDim = 0xA99BB9FF;
+        th::On = 0x43E08FFF;          th::Exp = 0xFFB547FF;
+        th::Border = 0x3B2850FF;      th::Glow = 0xFF8A3D20;
+    }
+}
+}  // namespace
 
 // ---- custom themes: Kerosene\themes\*.ini (see themes\README.txt) ----
 namespace {
@@ -157,12 +185,17 @@ void applyTheme() {
         const Accent& a = kAccents[std::max(0, idx)];
         g_acc = a.primary;
         g_acc2 = a.secondary;
+        if (idx == kBogdyNoir || idx == kBogdySunset) {
+            applyBogdyPalette(idx);
+            g_look.site = false;  // the "based on Kerosene" credit line is drawn on every theme
+        }
         return;
     }
     if (idx - kAccentCount >= int(g_custom.size())) {  // the file went away
-        settings.accent = g_applied = 0;
-        g_acc = kAccents[0].primary;
-        g_acc2 = kAccents[0].secondary;
+        settings.accent = g_applied = kBogdyNoir;
+        g_acc = kAccents[kBogdyNoir].primary;
+        g_acc2 = kAccents[kBogdyNoir].secondary;
+        applyBogdyPalette(kBogdyNoir);
         return;
     }
     const CustomTheme& ct = g_custom[size_t(idx - kAccentCount)];
@@ -178,6 +211,7 @@ void applyTheme() {
         if (!b.empty() && util::lower(kAccents[i].name).find(b) == 0) base = i;
     g_acc = kAccents[base].primary;
     g_acc2 = kAccents[base].secondary;
+    if (base == kBogdyNoir || base == kBogdySunset) applyBogdyPalette(base);
     if (base == kChristmasAccent) {
         g_look.snow = g_look.lights = g_look.candy = true;
         th::BannerTop = 0x7A1426FF;
@@ -270,7 +304,7 @@ int reloadThemes() {
     // Keep the selected custom theme selected (its index can move); a deleted one falls back to Vice Violet.
     if (!keep.empty()) {
         const int i = themeByFile(keep);
-        settings.accent = i >= 0 ? i : 0;
+        settings.accent = i >= 0 ? i : kBogdyNoir;
     }
     settings.accent = std::max(0, std::min(settings.accent, themeCount() - 1));
     g_applied = -1;  // re-read the selected file (images stay cached by path: no new textures)
@@ -310,6 +344,7 @@ int create(const char* title, const char* image) {
     return int(g_menus.size() - 1);
 }
 Menu& get(int id) { return g_menus[size_t(id)]; }
+int menuCount() { return int(g_menus.size()); }
 static void refreshThemeLists(const std::vector<std::string>& names) {
     for (Menu& m : g_menus)
         for (Item& it : m.items)
@@ -392,6 +427,10 @@ void refresh() {
     clampScroll(g_nav.back(), int(get(g_nav.back().menu).items.size()));
 }
 void open() {
+    if (bogdy::engineMenuOpen()) {  // the VIctory-AMD F1 menu has the arrows and Enter: don't fight over them
+        util::notify("Close the engine menu (F1) first");
+        return;
+    }
     if (g_nav.empty()) push(0);
     else refresh();
     g_open = true;
@@ -435,6 +474,9 @@ const char* const kHotkeyIni[] = {"menu_key", "clean_key", "ghost_key", "noclip_
 const int kAutoVictory[] = {VK_F7, VK_F8, VK_F9, VK_F11};
 const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11};
 const int kAutoLarp[] = {VK_F7, VK_F8, VK_F6, VK_F11};  // larp uses F9 (performance panel) and F10 (settings)
+// VIctory-AMD (bogdy.exe) owns F1 (engine menu), F7 (first person / capture), F8 (pass recorder / diagnostics),
+// F9 (performance panel) and F10 (settings): menu F2, clean F6, ghost F4, noclip F11.
+const int kAutoBogdy[] = {VK_F2, VK_F6, VK_F4, VK_F11};
 
 std::function<void(int)> g_captureDone;
 bool g_capturing = false;
@@ -451,8 +493,20 @@ Layer layer() {
         GetModuleFileNameW(nullptr, path, MAX_PATH);
         const wchar_t* name = wcsrchr(path, L'\\');
         name = name ? name + 1 : path;
+        const size_t len = wcslen(name);
+        const bool exe = len > 4 && _wcsicmp(name + len - 4, L".exe") == 0;
         cached = int(_wcsnicmp(name, L"darner", 6) == 0 ? Layer::Darner
-                     : _wcsnicmp(name, L"larp", 4) == 0 ? Layer::Larp : Layer::Victory);
+                     : _wcsnicmp(name, L"larp", 4) == 0 ? Layer::Larp
+                     : exe && _wcsnicmp(name, L"bogdy", 5) == 0 ? Layer::Bogdy : Layer::Victory);
+        // BOGDY_MENU_LAYER=bogdy|victory|darner|larp overrides the detection (tests, renamed hosts).
+        char forced[16] = {};
+        if (GetEnvironmentVariableA("BOGDY_MENU_LAYER", forced, sizeof(forced)) > 0) {
+            const std::string f = util::lower(forced);
+            if (f == "bogdy") cached = int(Layer::Bogdy);
+            else if (f == "victory") cached = int(Layer::Victory);
+            else if (f == "darner") cached = int(Layer::Darner);
+            else if (f == "larp") cached = int(Layer::Larp);
+        }
     }
     return Layer(cached);
 }
@@ -461,6 +515,7 @@ const char* layerName() {
     switch (layer()) {
         case Layer::Darner: return "darner";
         case Layer::Larp: return "larp (CNF)";
+        case Layer::Bogdy: return "VIctory-AMD (Bogdy)";
         default: return "VIctory";
     }
 }
@@ -487,11 +542,17 @@ bool reservedKey(int vk, std::string* who) {
         if (who) *who = vk == VK_F9 ? "larp's performance panel" : "larp's settings menu";
         return true;
     }
+    if (layer() == Layer::Bogdy && (vk == VK_F1 || vk == VK_F7 || vk == VK_F8 || vk == VK_F9 || vk == VK_F10)) {
+        if (who) *who = vk == VK_F1 ? "the VIctory-AMD engine menu" : vk == VK_F7 ? "VIctory-AMD's first person / capture key"
+                      : vk == VK_F8 ? "VIctory-AMD's pass recorder / diagnostics key"
+                      : vk == VK_F9 ? "VIctory-AMD's performance panel" : "VIctory-AMD's settings";
+        return true;
+    }
     return false;
 }
 int autoHotkey(Hotkey h) {
     const Layer l = layer();
-    return (l == Layer::Darner ? kAutoDarner : l == Layer::Larp ? kAutoLarp : kAutoVictory)[int(h)];
+    return (l == Layer::Darner ? kAutoDarner : l == Layer::Larp ? kAutoLarp : l == Layer::Bogdy ? kAutoBogdy : kAutoVictory)[int(h)];
 }
 int hotkey(Hotkey h) {
     const int k = settings.keys[int(h)];
@@ -550,6 +611,25 @@ static void updateInput(double now) {
         g_presses[k] = 0;
     }
     const bool rb = g_down[VK_GAMEPAD_RIGHT_SHOULDER];
+    // Bogdy Menu pad options: the real pad state, for the left stick and for the d-pad release check.
+    util::Pad pad{};
+    const bool havePad = (settings.padStick || settings.padVerify) && util::padState(&pad);
+    static bool s_stickPrev[4] = {};
+    bool stick[4] = {};  // up, down, left, right past the deadzone
+    if (havePad && settings.padStick) {
+        const int dz = 32767 * std::max(10, std::min(90, settings.padDeadzone)) / 100;
+        stick[0] = pad.ly > dz; stick[1] = pad.ly < -dz; stick[2] = pad.lx < -dz; stick[3] = pad.lx > dz;
+    }
+    if (havePad && settings.padVerify) {  // a d-pad key ViceHook still reports down but the pad has released
+        const struct { int vk; WORD bit; } dpad[] = {{VK_GAMEPAD_DPAD_UP, 0x0001}, {VK_GAMEPAD_DPAD_DOWN, 0x0002},
+                                                     {VK_GAMEPAD_DPAD_LEFT, 0x0004}, {VK_GAMEPAD_DPAD_RIGHT, 0x0008}};
+        for (const auto& d : dpad)
+            if (g_down[d.vk] && !(pad.buttons & d.bit) && !g_pressedNow[d.vk]) g_down[d.vk] = false;
+    }
+    auto withStick = [&](std::pair<bool, bool> r, int dir) {
+        if (stick[dir]) { r.first = true; r.second = r.second || !s_stickPrev[dir]; }
+        return r;
+    };
     auto raw = [&](int b) -> std::pair<bool, bool> {  // {held, pressed this frame}
         auto any = [&](std::initializer_list<int> vks) {
             bool h = false, p = false;
@@ -557,14 +637,14 @@ static void updateInput(double now) {
             return std::make_pair(h, p);
         };
         switch (b) {
-        case B_UP:     return any({VK_UP, VK_NUMPAD8, VK_GAMEPAD_DPAD_UP});
-        case B_DOWN:   return any({VK_DOWN, VK_NUMPAD2, VK_GAMEPAD_DPAD_DOWN});
+        case B_UP:     return withStick(any({VK_UP, VK_NUMPAD8, VK_GAMEPAD_DPAD_UP}), 0);
+        case B_DOWN:   return withStick(any({VK_DOWN, VK_NUMPAD2, VK_GAMEPAD_DPAD_DOWN}), 1);
         case B_LEFT: {
             auto r = any({VK_LEFT, VK_NUMPAD4});
             if (!rb) { r.first = r.first || g_down[VK_GAMEPAD_DPAD_LEFT]; r.second = r.second || g_pressedNow[VK_GAMEPAD_DPAD_LEFT]; }
-            return r;
+            return withStick(r, 2);
         }
-        case B_RIGHT:  return any({VK_RIGHT, VK_NUMPAD6, VK_GAMEPAD_DPAD_RIGHT});
+        case B_RIGHT:  return withStick(any({VK_RIGHT, VK_NUMPAD6, VK_GAMEPAD_DPAD_RIGHT}), 3);
         case B_SELECT: return any({VK_RETURN, VK_NUMPAD5, VK_GAMEPAD_A});
         case B_BACK:   return any({VK_BACK, VK_NUMPAD0, VK_GAMEPAD_B});
         case B_TOGGLE: {
@@ -592,6 +672,7 @@ static void updateInput(double now) {
         }
         s.down = held;
     }
+    for (int d = 0; d < 4; ++d) s_stickPrev[d] = stick[d];
 }
 
 static bool anyMenuKeyHeld() {
@@ -775,7 +856,7 @@ int logoTex() {
         const float pw = be32(16), ph = be32(20);  // PNG IHDR
         if (pw > 0.f && ph > 0.f) g_logoAspect = pw / ph;
         else g_logo = -1;
-        util::log(g_logo >= 0 ? "banner.png loaded" : "Kerosene\\banner.png not found: drawing the wordmark");
+        util::log(g_logo >= 0 ? "banner.png loaded" : "BogdyMenu\\banner.png not found: drawing the wordmark");
     }
     return g_logo;
 }
@@ -824,7 +905,7 @@ bool ready() {
         }
     }
     if (glyphs >= 90) g_state = 1;
-    else util::log("Kerosene\\pricedown\\ letters missing: headings use the overlay font");
+    else util::log("BogdyMenu\\pricedown\\ letters missing: headings use the overlay font");
     return g_state > 0;
 }
 
@@ -950,6 +1031,11 @@ void navigate() {
             if (g_btn[B_RIGHT].fired) { f.sel = std::min(n - 1, f.sel + page); g_snap = true; }
             clampScroll(f, n);
         }
+        if (g_pressedNow[VK_TAB]) {  // Bogdy Menu: pin / unpin this row in Favourites
+            const Item& p = items[size_t(f.sel)];
+            bogdy::togglePin(p.origin.empty() ? get(f.menu).title : p.origin, p.label);
+            return;
+        }
         if (g_btn[B_SELECT].pressed) { activate(items[size_t(f.sel)]); return; }  // may push / pop
     }
     if (g_btn[B_BACK].pressed) pop();
@@ -962,8 +1048,8 @@ std::string valueText(const Item& it) {
     switch (it.type) {
     case Type::Int: return util::fmt(it.fmt ? it.fmt : "%d", *it.i);
     case Type::Float: return util::fmt(it.fmt ? it.fmt : "%.2f", *it.f);
-    case Type::List: return it.opts.empty() ? "-" : it.opts[size_t(*it.i) % it.opts.size()];
-    default: return it.value ? it.value() : std::string();
+    case Type::List: return it.opts.empty() ? "-" : i18n::tr(it.opts[size_t(*it.i) % it.opts.size()]);
+    default: return it.value ? i18n::tr(it.value()) : std::string();
     }
 }
 float fraction(const Item& it) {
@@ -995,7 +1081,7 @@ float drawValue(const Item& it, float right, float rowY, float cy, bool sel) {
         rect(tx, ty, tw, PY(1), on ? WithA(th::On, 0x90) : 0xFFFFFF18);
         float kw = PX(12), kh = PY(10);
         rect(on ? tx + tw - kw - PX(2) : tx + PX(2), cy - kh * 0.5f, kw, kh, on ? th::On : th::Off);
-        text(on ? "ON" : "OFF", tx - PX(8), cy, th::TextSmall, on ? th::On : th::Off, 2);
+        text(i18n::tr(on ? "ON" : "OFF"), tx - PX(8), cy, th::TextSmall, on ? th::On : th::Off, 2);
         end = tx - PX(8) - estW("OFF", th::TextSmall) - PX(8);
         break;
     }
@@ -1051,7 +1137,7 @@ float drawValue(const Item& it, float right, float rowY, float cy, bool sel) {
 
 std::string breadcrumb(float maxW) {
     std::vector<std::string> parts;
-    for (size_t i = 0; i < g_nav.size(); ++i) parts.push_back(i == 0 ? std::string("HOME") : util::upper(get(g_nav[i].menu).title));
+    for (size_t i = 0; i < g_nav.size(); ++i) parts.push_back(i == 0 ? i18n::tr("HOME") : util::upper(i18n::tr(get(g_nav[i].menu).title)));
     auto join = [&](size_t from) {
         std::string s = from > 0 ? "... > " : "";
         for (size_t i = from; i < parts.size(); ++i) s += (i > from ? "  >  " : "") + parts[i];
@@ -1064,7 +1150,7 @@ std::string breadcrumb(float maxW) {
 }
 
 void footerCell(const char* t, float x, float w, float cy, bool active) {
-    text(t, x + w * 0.5f, cy, th::TextFooter, active ? th::TextDim : WithA(th::TextMuted, 0x70), 1);
+    text(i18n::tr(t), x + w * 0.5f, cy, th::TextFooter, active ? th::TextDim : WithA(th::TextMuted, 0x70), 1);
 }
 
 // ---- Christmas (Limited) -------------------------------------------------------------------
@@ -1123,7 +1209,7 @@ bool loadLights() {
     const char* wires[] = {"xmas\\wire_h.png", "xmas\\wire_r.png", "xmas\\wire_l.png"};
     for (int k = 0; k < 3; ++k) ok = ok && (g_wireTex[k] = loadTexture(wires[k])) >= 0;
     g_lightsState = ok ? 1 : -1;
-    if (!ok) util::log("Kerosene\\xmas\\ sprites missing: Christmas lights off");
+    if (!ok) util::log("BogdyMenu\\xmas\\ sprites missing: Christmas lights off");
     return ok;
 }
 
@@ -1223,26 +1309,18 @@ void drawMenu() {
         if (lw > w * 0.80f) { lw = w * 0.80f; lh = lw / (logoAspect * (g_winH / g_winW)); }
         drawImage(logo, SnapX(x + (w - lw) * 0.5f), SnapY(y + (th::BannerH - lh) * 0.45f), lw, lh, g_alpha);
     } else {
-        float cx = x + w * 0.5f, cy = y + th::BannerH * 0.46f;
-        text("KEROSENE", cx + PX(3), cy + PY(3), 0.044f, WithA(acc2, 0xB0), 1);
-        text("KEROSENE", cx, cy, 0.044f, acc, 1);
+        // Bogdy Menu wordmark: "BOGDY" in the accent with a soft lower shadow, "MENU" small and spaced in ivory.
+        float cx = x + w * 0.5f, cy = y + th::BannerH * 0.40f;
+        text("BOGDY", cx + PX(2), cy + PY(2), 0.040f, WithA(0x000000FF, 0x90), 1);
+        text("BOGDY", cx, cy, 0.040f, acc, 1);
+        rect(cx - w * 0.16f, cy + th::BannerH * 0.25f, w * 0.32f, PY(1), WithA(acc2, 0x70));
+        text("M  E  N  U", cx, cy + th::BannerH * 0.34f, th::TextFooter, WithA(th::TextSel, 0xD8), 1);
     }
     if (g_look.version)
-        text("v" KEROSENE_VERSION_STRING, x + w - PX(8), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xC0), 2);
-    // kerosene.gg, bottom left opposite the version, on every theme: "kerosene" in soft white, ".gg" in the
-    // accent, under a soft accent glow that breathes. Two-tone without measuring text: the whole name is drawn
-    // in the accent, then "kerosene" over it from the same left edge, which covers the same glyphs exactly.
-    if (g_look.site) {
-        const char* site = "kerosene.gg";
-        const float sx = SnapX(x + PX(9)), sy = SnapY(y + th::BannerH - PY(12)), sz = th::TextFooter - 0.001f;
-        const float breathe = 0.5f + 0.5f * std::sin(float(util::now()) * 2.0f);
-        const uint32_t glow = WithA(acc, uint32_t(0x22 + 0x30 * breathe));
-        for (int dx = -1; dx <= 1; ++dx)
-            for (int dy = -1; dy <= 1; ++dy)
-                if (dx || dy) text(site, sx + PX(float(dx)), sy + PY(float(dy)), sz, glow, 0);
-        text(site, sx, sy, sz, WithA(acc, 0xFF), 0);
-        text("kerosene", sx, sy, sz, 0xF4EEFFFF, 0);
-    }
+        text("v" BOGDY_MENU_VERSION_STRING, x + w - PX(8), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xC0), 2);
+    // Credit, bottom left on every theme (Kerosene's own themes showed kerosene.gg here).
+    text(i18n::tr("based on Kerosene"), SnapX(x + PX(9)), SnapY(y + th::BannerH - PY(12)), th::TextFooter - 0.002f,
+         WithA(th::TextDim, 0xB0), 0);
     if (snowOn) xmas::snowCap(x, y, w);
     hgrad(x, y + th::BannerH - PY(2), w, PY(2), acc, acc2);
     y += th::BannerH;
@@ -1262,9 +1340,10 @@ void drawMenu() {
         float h = th::TitleH * 0.66f, tw = h * th::TitleAspect * (g_winH / g_winW);
         drawImage(tt, SnapX(x + th::PadX), SnapY(tcy - h * 0.5f), tw, h, g_alpha);
     } else {
-        std::string title = g_nav.size() == 1 ? std::string("MAIN MENU") : util::upper(m.title);
+        std::string title = g_nav.size() == 1 ? i18n::tr("MAIN MENU") : util::upper(i18n::tr(m.title));
         if (pd::ready()) {
             float cap = th::TitleH * 0.50f;
+            title = i18n::fold(title);  // the Pricedown letters are ASCII only
             const float tw = pd::width(title, cap), room = w * 0.68f;
             if (tw > room) cap *= room / tw;
             pd::draw(title, x + th::PadX, tcy, cap, pd::White, 1.f, 0);
@@ -1290,7 +1369,7 @@ void drawMenu() {
     rect(x, y, w, listH, th::Panel);
     if (g_look.background >= 0) drawImage(g_look.background, x, y, w, listH, g_alpha * g_look.backgroundAlpha);
     if (n == 0) {
-        text(m.filter.empty() ? "(empty)" : "(no matches)", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
+        text(i18n::tr(m.filter.empty() ? "(empty)" : "(no matches)"), x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
     } else {
         float hy = y + g_hl * th::RowH;
         if (g_look.selection >= 0) drawImage(g_look.selection, x, hy, w, th::RowH, g_alpha * g_look.selectionAlpha);
@@ -1310,7 +1389,9 @@ void drawMenu() {
             float end = drawValue(it, right, rowY, cy, sel);
             uint32_t col = it.badge == Badge::NA ? th::TextMuted : sel ? th::TextSel : th::Text;
             if (it.type == Type::Info && !sel) col = th::TextDim;
-            text(fit(it.label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
+            std::string label = i18n::tr(it.label);
+            if (bogdy::pinned(it.origin.empty() ? m.title : it.origin, it.label)) label = "* " + label;  // in Favourites
+            text(fit(label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
         }
         if (scroll) {
             float tx = x + w - PX(7), ty = y + PY(4), tH = listH - PY(8);
@@ -1326,10 +1407,10 @@ void drawMenu() {
 
     // 5. Description
     const Item* cur = n > 0 ? &m.items[size_t(f.sel)] : nullptr;
-    std::string desc = cur ? cur->desc : std::string("Nothing here yet.");
+    std::string desc = cur ? i18n::tr(cur->desc) : i18n::tr("Nothing here yet.");
     if (cur && cur->badge == Badge::Exp)
-        desc += settings.experimental ? "  [EXP: built on natives not yet checked in game]" : "  [EXP: locked, see Menu Settings]";
-    if (jobs::busy()) desc = std::string("Working: ") + jobs::current() + "...   " + desc;
+        desc += i18n::tr(settings.experimental ? "  [EXP: built on natives not yet checked in game]" : "  [EXP: locked, see Menu Settings]");
+    if (jobs::busy()) desc = i18n::tr("Working: ") + jobs::current() + "...   " + desc;
     std::vector<std::string> lines = wrap(desc, w - th::PadX * 2.f - PX(6), th::TextDesc, 3);
     float lineH = th::TextDesc * 1.38f;
     float descH = PY(12) + lineH * float(std::max<size_t>(lines.size(), 1));
@@ -1355,7 +1436,7 @@ void drawMenu() {
             footerCell(page ? "Left/Right: Page" : "Left/Right: Adjust", x + w * 0.5f, w * 0.5f, r1, adj || page);
             footerCell("Enter: Select", x, w / 3.f, r2, true);
             footerCell("Backspace: Back", x + w / 3.f, w / 3.f, r2, true);
-            footerCell((keyName(hotkey(Hotkey::Menu)) + ": Close").c_str(), x + w * 2.f / 3.f, w / 3.f, r2, true);
+            footerCell((keyName(hotkey(Hotkey::Menu)) + i18n::tr(": Close")).c_str(), x + w * 2.f / 3.f, w / 3.f, r2, true);
         } else {
             footerCell("D-Pad: Navigate", x, w * 0.5f, r1, true);
             footerCell(page ? "D-Pad L/R: Page" : "D-Pad L/R: Adjust", x + w * 0.5f, w * 0.5f, r1, adj || page);
@@ -1383,11 +1464,11 @@ void drawMenu() {
         float bw = w - PX(24), bh = PY(84), bx = x + PX(12), by = settings.y + th::BannerH + th::TitleH + PY(40);
         rect(bx - PX(2), by - PY(2), bw + PX(4), bh + PY(4), acc);
         rect(bx, by, bw, bh, 0x0B0814FA);
-        text(g_text.prompt, bx + PX(12), by + PY(18), th::TextSmall, th::TextDim, 0);
+        text(i18n::tr(g_text.prompt), bx + PX(12), by + PY(18), th::TextSmall, th::TextDim, 0);
         rect(bx + PX(12), by + PY(32), bw - PX(24), PY(28), 0x1A1428FF);
         bool caret = std::fmod(util::now(), 1.0) < 0.55;
         text(fit(g_text.value, bw - PX(48), th::TextRow) + (caret ? "|" : " "), bx + PX(20), by + PY(46), th::TextRow, th::TextSel, 0);
-        text("Type, Enter to save, Esc to cancel", bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
+        text(i18n::tr("Type, Enter to save, Esc to cancel"), bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
     }
     if (builtinXmas || g_look.lights) xmas::lights(x, menuTop, w, y);
     g_alpha = 1.f;
@@ -1463,6 +1544,8 @@ void tick(double now, float dt) {
         if (g_open || (g_blockLinger && anyMenuKeyHeld())) blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);
         else g_blockLinger = false;
     }
+    // VIctory-AMD: the engine reads pads on its own paths too; ask it to hold the menu's buttons (if it exports that).
+    bogdy::holdInput(g_open || g_text.active || (g_blockLinger && anyMenuKeyHeld()));
 
     // Animation
     float target = g_open ? 1.f : 0.f, step = dt / 0.14f;
