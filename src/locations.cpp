@@ -1,8 +1,7 @@
-// Kerosene - Locations: teleport to 1,400+ named places in Leonida (Teleport > Locations).
+// Kerosene - Locations: teleport to named places from a user-supplied locations.txt.
 //
-// Data: Kerosene\locations.txt (id | x | y | z | region | district | category | flags | name | area). The shipped
-// list comes from the "GTA VI Landmarks Data" (CC BY 4.0, gtadb.org and contributors). Those positions are placed by
-// the community on the map and are approximate, so:
+// Data: BogdyMenu\locations.txt (id | x | y | z | region | district | category | flags | name | area). Bogdy Menu
+// 0.1.1+ ships no list: the feature only shows up when you add your own file. Map positions can be approximate, so:
 //  - z 0 means "find the ground": we go up to 800 m, let the collision stream in, then drop onto the ground (the
 //    waypoint teleport's tested approach). Buildings are landed on, interiors need a fixed spot.
 //  - Fix Last Location saves where you really are as that place's exact spot (locations_fixes.txt, with height),
@@ -260,6 +259,7 @@ void load() {
 }
 
 int menuId() { return g_root; }
+bool available() { return !g_locs.empty(); }
 
 int buildMenu() {
     g_root = ui::create("Locations", "locations");
@@ -299,7 +299,7 @@ int buildMenu() {
         m.link("Search All Locations", g_list, "Find any of them by name, street or area.", [] { g_kind = SEARCH; })
             .link("Nearest to You", g_list, "The 40 closest places, with distances.", [] { g_kind = NEAREST; })
             .link("Recent", g_list, "Where you've teleported this session.", [] { g_kind = RECENT; })
-            .link("By Region", g_regionsMenu, "Vice City and Vice Beach by district, the towns, the counties, the keys.")
+            .link("By Region", g_regionsMenu, "Every region in your list, by district or town.")
             .link("By Category", g_catsMenu, "Hotels, food, shops, gas stations, transport, landmarks and more.")
             .link("Interiors", g_list, "Buildings with an interior. You land at the building (often the roof) until its spot is fixed.",
                   [] { g_kind = INTERIORS; })
@@ -328,8 +328,7 @@ int buildMenu() {
                 calibrate();
                 util::notify("Fix cleared");
             })
-            .info("Accuracy", "Places checked in game (exact) and the calibration's mean error on them. Positions come from the "
-                  "GTA VI Landmarks Data (CC BY 4.0) by gtadb.org and contributors.", [] {
+            .info("Accuracy", "Places checked in game (exact) and the calibration's mean error on them.", [] {
                 return g_calPoints ? util::fmt("%d checked, ~%.0f m", g_calPoints, g_calError) : std::string("map positions");
             })
             .action("Reload Locations", "Re-read locations.txt and locations_fixes.txt.", [] {

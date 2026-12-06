@@ -1,6 +1,6 @@
 // Kerosene - entity creation that works when ViceHook's spawn* calls can't.
 //
-// GTA VI creates entities through async natives that need a token for the *calling script program's*
+// The game creates entities through async natives that need a token for the *calling script program's*
 // create-task type (vicehook/docs/SPAWNING.md). ViceHook finds that program through the game's TLS
 // block at gs:[0x58][16]. On VIctory builds where the game's TLS slot is a different one, ViceHook finds no
 // program and every spawnVehicle / spawnPed fails with "no ... task type in this script program".

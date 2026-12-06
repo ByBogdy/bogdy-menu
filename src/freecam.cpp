@@ -1,7 +1,7 @@
 // Kerosene - Detached freecam and Ghost Observer.
 //
-// Script camera mode (EXP): CREATE_CAMERA + RENDER_SCRIPT_CAMS. The camera-type hash GTA VI scripts pass
-// is not public, so Kerosene tries a few (DEFAULT_SCRIPTED_CAMERA first, as in GTA V) and checks that the
+// Script camera mode (EXP): CREATE_CAMERA + RENDER_SCRIPT_CAMS. The camera-type hash the game's scripts pass
+// is not public, so Kerosene tries a few (DEFAULT_SCRIPTED_CAMERA first, as in the previous title) and checks that the
 // camera really renders (IS_CAM_RENDERING, or the rendered camera sitting where we put it). The hash that
 // works is saved in settings.ini (freecam_cam_hash); you can also set one you captured with the ViceHook
 // console ("trace CREATE_CAMERA" during a cutscene).

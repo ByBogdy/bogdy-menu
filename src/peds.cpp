@@ -22,7 +22,7 @@ std::string g_lastName;
 
 struct Character { uint32_t hash; const char* name; };
 // joaat hashes the shipped scripts pass to the persistent-character natives (ScriptHook VI's
-// trainer_data.inc); names recovered by hashing the public GTA VI name list. Unnamed ones keep their hash.
+// trainer_data.inc); names recovered by hashing the public model name list. Unnamed ones keep their hash.
 const Character kCharacters[] = {
     {0x072B3FF4u, "Jason"}, {0xD058819Fu, "Lucia"}, {0x89F3B0F2u, "Chester"}, {0xBF1039AFu, "Shanese"},
     {0xE71C90BBu, "Vicki"}, {0x48AF935Au, "Vinny"}, {0x0862229Au, "dj_bd"}, {0x7793429Du, "dj_tipdollaz"},

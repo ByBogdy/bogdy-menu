@@ -14,7 +14,7 @@
 //   freecam.cpp    Detached freecam, Ghost observer
 //   noclip.cpp     Noclip (on foot and in vehicles)
 //   bookmarks.cpp  Coordinate bookmarks, waypoint, undo last teleport
-//   locations.cpp  1,400+ named places to teleport to (locations.txt)
+//   locations.cpp  named places to teleport to, from a user-supplied locations.txt (none shipped)
 //   bodyguards.cpp Bodyguards (on the engine: core.h + engine.h, no hook code)
 //   speedometer.cpp Speedometer (on the engine)
 //   visuals.cpp    Visuals: ESP, waypoint marker, crosshair, radar, info panel (on the engine)
@@ -55,7 +55,7 @@ Entity mover();            // the vehicle when driving, else the player
 bool exists(const Entity& e);
 bool isPed(const Entity& e);
 Vector3 coords(const Entity& e);
-float heading(const Entity& e);               // radians in GTA VI
+float heading(const Entity& e);               // radians in this game
 Vector3 offset(const Entity& e, float x, float y, float z);
 void teleport(const Entity& e, Vector3 p);
 float dist(Vector3 a, Vector3 b);
@@ -154,11 +154,12 @@ void setActive(bool on);
 void off();                   // switch off at once
 void recoverAfterReload();
 }  // namespace noclip
-// Named places in Leonida from locations.txt: search, region, category, nearest; teleport, fix and calibrate (locations.cpp).
+// Named places from a user-supplied locations.txt: search, region, category, nearest; teleport, fix and calibrate (locations.cpp).
 namespace locations {
 void load();
 int buildMenu();
 int menuId();
+bool available();  // a locations.txt with at least one place was loaded (none is shipped)
 }  // namespace locations
 namespace bookmarks {
 int buildMenu();

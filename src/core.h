@@ -151,7 +151,7 @@ struct Item {
 
 struct Menu {
     std::string title;
-    std::string image;      // Pricedown title image name (Kerosene\titles\<image>.png), optional
+    std::string image;      // title image name (BogdyMenu\titles\<image>.png, user-supplied), optional
     int tex = -2;
     std::vector<Item> items;
     std::function<void(Menu&)> rebuild;  // dynamic menus: run on enter and on ui::refresh()
@@ -215,7 +215,6 @@ struct Settings {
     bool experimental = true;   // allow features built on unverified natives
     bool cleanMode = false;     // clean recording: hide all Kerosene drawing and notifications
     bool showHints = true;      // footer key hints
-    bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
     int keys[4] = {0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
     // Bogdy Menu
     int language = 0;           // 0 auto (Windows / BOGDY_MENU_LANG), 1 English, 2 Spanish

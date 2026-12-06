@@ -9,7 +9,7 @@
 #define KEROSENE_VERSION_STRING "0.8.1-alpha"   // the Kerosene release Bogdy Menu is based on
 
 // Bogdy Menu (our fork). User-facing version; KEROSENE_* above stays the upstream base for merges.
-#define BOGDY_MENU_VERSION_STRING "0.1.0"
+#define BOGDY_MENU_VERSION_STRING "0.1.1"
 #define BOGDY_MENU_CREDIT         "Bogdy Menu - based on Kerosene by ACDevkit (MIT)"
 
 // The one game build every address-free native id in this plugin was checked against.

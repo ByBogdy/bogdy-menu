@@ -1,6 +1,6 @@
 // Kerosene - Animations: every scenario animation set in the game, played on you or on peds around you.
 //
-// GTA VI plays its ambient and player animations through scenarios: a scenario info (data/scenario/info/*.zmt,
+// The game plays its ambient and player animations through scenarios: a scenario info (data/scenario/info/*.zmt,
 // keyed by name hash) picks conditional anim groups (data/scenario/conditionalanims) that play the clip
 // dictionaries in anim.rpf. The list below is generated from those files, and each entry is labelled from the
 // clip dictionaries it plays ("ambient@scenarios@stand@dance@techno@..." -> Dance / "Techno ..."). Individual

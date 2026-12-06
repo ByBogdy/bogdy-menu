@@ -37,5 +37,5 @@ fila en Favoritos. El motor se queda F1 (menú del motor), F7, F8, F9 (rendimien
 Idioma: Bogdy Menu > Idioma (Auto sigue a Windows).
 Desinstalar: borra BogdyMenu.asi y la carpeta BogdyMenu (y ViceHook.dll si nada más lo usa).
 
-Licences / Licencias: licenses\ (Kerosene MIT, ViceHook MIT, MinHook BSD-2, NativeDB and gtadb.org CC BY 4.0)
+Licences / Licencias: licenses\ (Kerosene MIT, ViceHook MIT, MinHook BSD-2, NativeDB CC BY 4.0)
 and CREDITS.md.

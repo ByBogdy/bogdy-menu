@@ -1,6 +1,6 @@
 // Kerosene - Weapons.
 //
-// What GTA VI 1.0.2.1 offers, and what is used here (each checked in game unless marked EXP):
+// What build 1.0.2.1 offers, and what is used here (each checked in game unless marked EXP):
 //  * Names: the game's own English weapon text table (data.rpf, 8756a159d58e61f7) is keyed by the weapon
 //    hash itself, so every weapon has its real name ("Klose K17", "Kozlov KZ-59", ...). The table also holds
 //    manufacturers, calibers and descriptions; IS_WEAPON_VALID keeps only real weapons (checked in game:
