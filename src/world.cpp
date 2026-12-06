@@ -84,7 +84,7 @@ int buildWorld() {
         .toggle("No Random Police", &g_noCops, "No ambient police are created.", [] { if (!g_noCops) PED::SET_CREATE_RANDOM_COPS(TRUE); })
         .list("Gravity", &g_gravity, names(kGravity), "World gravity level.", [] { MISC::SET_GRAVITY_LEVEL(g_gravity); })
         .action("Reveal Map",
-                "Not possible yet: GTA VI's fog reveal native needs a fog-map hash, and none tried clears the pause map. The game "
+                "Not possible yet: the game's fog reveal native needs a fog-map hash, and none tried clears the pause map. The game "
                 "reveals the fog itself, so its scripts never show which hash it uses.", {}).na();
     return id;
 }
@@ -116,7 +116,7 @@ int buildMission() {
     int id = ui::create("Mission", "mission");
     ui::get(id)
         .action("Force Mission Fail (Wasted)",
-                "GTA VI has no mission-abort native, so this fails the active mission the way the game does: you get "
+                "The game has no mission-abort native, so this fails the active mission the way the game does: you get "
                 "wasted (God Mode is switched off first) and the game's fail screen offers its retry / skip options. "
                 "Press twice to confirm.",
                 [] {
@@ -132,7 +132,7 @@ int buildMission() {
                     ENTITY::SET_ENTITY_HEALTH(game::me(), 0, Entity{}, FALSE, FALSE);
                 }).exp()
         .action("Abort Mission Directly",
-                "Not possible yet: no mission, checkpoint or script-flow native has been identified in GTA VI 1.0.2.1. "
+                "Not possible yet: no mission, checkpoint or script-flow native has been identified in build 1.0.2.1. "
                 "Force Mission Fail is the working route.", {}).na()
         .action("Skip to Next Checkpoint", "Not possible yet: no checkpoint native in this build.", {}).na();
     return id;

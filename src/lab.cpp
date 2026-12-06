@@ -19,7 +19,7 @@
 //   tree ITEM [SLOT] [OUT]  write the whole inventory tree to lab\OUT (default tree.txt), so two snapshots can be diffed
 //   fow HASH [R] [STEP]  Reveal Map research (N/A, research\map\NOTES.md): SET_MINIMAP_FOW_REVEAL_COORDINATE over a square
 //                        of half-size R m (default 300) around you, STEP m apart (default 25), on fog map HASH (0x..., decimal
-//                        or a name). 0, world, leonida and MAP_WORLD cleared nothing.
+//                        or a name). 0, world, the map name and MAP_WORLD cleared nothing.
 //   fowreset HASH        RESET_MINIMAP_FOW on HASH (fogs that map again, including what you explored)
 #include "kerosene.h"
 

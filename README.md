@@ -12,7 +12,7 @@ reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
 
 ## English
 
-A story-mode menu for **GTA VI** under the **VIctory-AMD** engine (it also runs under VIctory, darner and larp like
+A story-mode menu for **the supported title** under the **VIctory-AMD** engine (it also runs under VIctory, darner and larp like
 Kerosene does), built on the ViceHook SDK. Offline only: it never touches online play.
 
 What Bogdy Menu adds to Kerosene 0.8.1-alpha:
@@ -28,7 +28,7 @@ time (remove `Kerosene.asi`). Build: `build.bat` (VS 2022 Build Tools, C++); zip
 
 ## Español
 
-Un menú de modo historia para **GTA VI** con el motor **VIctory-AMD** (también funciona con VIctory, darner y larp
+Un menú de modo historia para **el título compatible** con el motor **VIctory-AMD** (también funciona con VIctory, darner y larp
 como Kerosene), hecho sobre el SDK de ViceHook. Solo sin conexión: nunca toca el modo online.
 
 Lo que Bogdy Menu añade a Kerosene 0.8.1-alpha:
@@ -50,7 +50,7 @@ The upstream Kerosene README follows (kept for reference until our own docs repl
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/9ac82f37-cba7-4ec7-a855-ece45b9c6f97" />
 
-A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
+A story-mode menu for **the supported title** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
 **darner** or **larp** (listed as CNF, including forks of it such as GIMZZY's build), built on the **ViceHook** SDK. Offline only.
 
 **[Download the latest release](https://github.com/ACDevkit/Kerosene/releases/latest)** · [kerosene.gg](https://kerosene.gg)
@@ -65,7 +65,7 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 3. Copy everything in the zip's `mods` folder into it, replacing files:
    - `ViceHook.dll`: ViceHook (the `larp-support` build, reports 0.3.2), the script hook Kerosene runs on
    - `Kerosene.asi`
-   - the folder `Kerosene` (`banner.png`, the `.txt` lists, `pricedown\`, `xmas\` and `themes\`)
+   - the folder `Kerosene` (`banner.png`, the `.txt` lists, `xmas\` and `themes\`)
 4. Start the game. A notification says "Kerosene ... ready" and names the menu key: **F7** under VIctory,
    **F6** under darner (darner uses F7 itself), **F7** under larp and GIMZZY's build. Change keys in Menu Settings > Hotkeys. Themes: Menu Settings > Accent Color (see `themes\README.txt`).
 
@@ -101,7 +101,7 @@ you hand out.
 
 ## Known limits (alpha)
 
-These need a native function GTA VI 1.0.2.1 doesn't have, or one nobody has found yet. The rows are in the menu,
+These need a native function build 1.0.2.1 doesn't have, or one nobody has found yet. The rows are in the menu,
 marked **N/A**, and say what to use instead.
 
 - Custom RGB vehicle paint, liveries and part upgrades (engine power and top speed work). The mod shop's own script
@@ -118,7 +118,7 @@ marked **N/A**, and say what to use instead.
 - Revealing the map (World > Reveal Map): the fog reveal native needs a fog-map hash and none tried works; the game
   clears the fog itself, so its scripts don't show the hash. See `research\map\NOTES.md`.
 - Ped relationship groups (who likes or hates you) and wanted-level tuning: not in the menu yet. Their natives
-  aren't verified in GTA VI and the game's own scripts don't call them. See `research\relationships\NOTES.md`.
+  aren't verified in this game and the game's own scripts don't call them. See `research\relationships\NOTES.md`.
 
 ## Controls
 
@@ -146,7 +146,7 @@ Text prompts (bookmark names, searches, coordinates): type, Enter saves, Esc can
 ## Badges
 
 - **(no badge)**: built on natives that were checked in the running game (by ViceMenu, ViceHook or ScriptHook VI).
-- **EXP**: built on natives that exist in your build but whose GTA VI arguments haven't been confirmed in game.
+- **EXP**: built on natives that exist in your build but whose arguments haven't been confirmed in game.
   They're on by default; *Menu Settings > Experimental Options* locks them.
 - **N/A**: no native for it exists in 1.0.2.1 yet. The row explains why and names the working alternative.
 
@@ -162,12 +162,12 @@ Text prompts (bookmark names, searches, coordinates): type, Enter saves, Esc can
 | 4 | Categorized spawner (Super, Sports, Muscle, Emergency, Helicopters, Planes, Boats, Unreleased...) | **Works in game** (own creation path through the game's TLS slot; see CHANGELOG 0.3.0). Default categories are a best guess from names; run the tool for exact ones |
 | 5 | Spawn inside toggle | Done |
 | 6 | Despawn previous toggle | **Works in game** |
-| 7 | Custom RGB primary / secondary paint | **N/A**: no GTA V-style colour setter exists in 1.0.2.1; paint is an item the mod shop's own script fits, and calls from a plugin outside the shop do nothing (traced and tested 0.8.0) |
+| 7 | Custom RGB primary / secondary paint | **N/A**: no classic colour setter exists in 1.0.2.1; paint is an item the mod shop's own script fits, and calls from a plugin outside the shop do nothing (traced and tested 0.8.0) |
 | 8 | Performance upgrades, instant repair | Repair, auto repair, indestructible, engine power x1-x50, top speed boost, max performance: **work in game** (0.8.0, top speed checked with the speedometer). Part upgrades: **N/A** (only the mod shop's own script can fit them) |
 | 9 | Player model changer (story, police, gangs, animals) | **Works in game, checked on screen** (0.3.1): you become the ped with control and camera, it is visible, you keep your seat in a vehicle; your story character is kept hidden and restorable, and comes back by itself if the borrowed ped dies |
 | 10 | Player clothing & hair components | **Wardrobe (0.4.0, EXP)** for Jason and Lucia through the game's own wardrobe items. It shows what they are wearing by name, switches between every owned clothing, hair and cosmetic item in 43 categories, lets you take items off, and saves outfits. You can browse the full 6,311-item catalog, but items the character doesn't own yet can't be added. Changes are saved in the game's wardrobe; the on-screen look didn't update in the first test. Other peds: NPC Inspector > Next / Previous Outfit. |
 | 11 | Nearby NPC scanner | **Works in game** (reads the game's own array) |
-| 12 | 3D marker above the selected NPC | Done on ViceHook's overlay (GTA VI has no 3D draw natives) |
+| 12 | 3D marker above the selected NPC | Done on ViceHook's overlay (the game has no 3D draw natives) |
 | 13 | NPC clothing & appearance | Outfit swap **works in game**; component editing **N/A** |
 | 14 | Give weapons to NPC | Weapon sets: done (the game's cheat loadouts). For you: **Weapons menu (0.4.0)**: every weapon by name and category, ammo, infinite ammo, no reload, explosive / incendiary rounds, teleport, delete and force guns, one-hit kills |
 | 15 | Freeze, unfreeze, clone, delete NPC | **All work in game** |
@@ -184,7 +184,7 @@ Text prompts (bookmark names, searches, coordinates): type, Enter saves, Esc can
 
 Since then: **Bodyguards** (0.6.0, no longer flee from a fight as of 0.6.6), **Undo Last Teleport** (0.6.0),
 **Ped Spawner** (0.6.2, on the Peds page: every ped in the list, spawned in front of you), the **Speedometer**
-(0.8.0, Vehicle Options: speed on screen in mph, km/h or m/s, peak speed, and a check against how far you actually moved), **Noclip** (0.8.0, Player: fly through everything on foot or in a vehicle, see-through, F11), **Locations** (0.8.0: teleport to 1,414 named places, with search, nearest, regions, categories and interiors), **Custom themes** (0.8.0: a `.ini` file in `themes\` themes the whole menu, colours, sizes, images, frame and effects; picked in Menu Settings > Accent Color), a read-only **Cash** display (0.8.0, Player, EXP), **Visuals** (0.8.0: ped and vehicle ESP filtered by type, distance and count, waypoint marker, crosshair, radar, info panel, colours by type, and Hide From Capture to keep it all off recordings), and **larp (CNF) support** (0.8.1: a loader for larp's `bin` folder, larp's hotkeys, and PlayStation pads through larp's SDL). The old Ped & Clothing page is now **Peds**.
+(0.8.0, Vehicle Options: speed on screen in mph, km/h or m/s, peak speed, and a check against how far you actually moved), **Noclip** (0.8.0, Player: fly through everything on foot or in a vehicle, see-through, F11), **Locations** (0.8.0: teleport to named places, with search, nearest, regions, categories and interiors; Bogdy Menu 0.1.1+ ships no place list, add your own `locations.txt`), **Custom themes** (0.8.0: a `.ini` file in `themes\` themes the whole menu, colours, sizes, images, frame and effects; picked in Menu Settings > Accent Color), a read-only **Cash** display (0.8.0, Player, EXP), **Visuals** (0.8.0: ped and vehicle ESP filtered by type, distance and count, waypoint marker, crosshair, radar, info panel, colours by type, and Hide From Capture to keep it all off recordings), and **larp (CNF) support** (0.8.1: a loader for larp's `bin` folder, larp's hotkeys, and PlayStation pads through larp's SDL). The old Ped & Clothing page is now **Peds**.
 
 ## Data files (`mods\Kerosene\`)
 
@@ -194,9 +194,9 @@ Since then: **Bodyguards** (0.6.0, no longer flee from a fight as of 0.6.6), **U
 | `bookmarks.txt` | `name|x|y|z|heading` |
 | `scenarios.txt` | `Label|0xHASH` for NPC scenarios |
 | `settings.ini` | menu position, colours, hotkeys (`menu_key`, `clean_key`, `ghost_key`, `noclip_key`), noclip speed and transparency, the selected theme (`theme_file`), speedometer (`speedo_*`), Visuals (`vis_*`), experimental lock, and the freecam camera hash once found |
-| `banner.png` | header logo; `titles\<menu>.png` (1024x128, transparent) adds per-menu title art. `pricedown\` holds the heading letters, `xmas\` the Christmas lights |
+| `banner.png` | header logo; `titles\<menu>.png` (1024x128, transparent) adds per-menu title art. `xmas\` holds the Christmas lights |
 | `outfits.ini` | saved Wardrobe outfits |
-| `locations.txt` | the 1,414 named places of Locations (region, district, category, flags); add your own lines |
+| `locations.txt` | not shipped: your own named places for Locations, one per line (`id \| x \| y \| z \| region \| district \| category \| flags \| name \| area`); Locations shows up once it has a place |
 | `locations_fixes.txt` | exact spots saved with Locations > Fix Last Location (they also calibrate the rest) |
 | `themes\*.ini` | custom themes (colours, sizes, PNG images, frame, effects); see `themes\README.txt` |
 | `state.ini` | runtime state used after a hot reload: the freecam camera, noclip and your bodyguards |
@@ -206,7 +206,7 @@ Since then: **Bodyguards** (0.6.0, no longer flee from a fight as of 0.6.6), **U
 Needs Python 3 and [vicerpf](https://github.com/0x000NULL/vicerpf):
 
 ```
-python tools\extract_models.py "D:\path\to\your GTA VI folder" --out "%LOCALAPPDATA%\victory\mods\Kerosene"
+python tools\extract_models.py "D:\path\to\your game folder" --out "%LOCALAPPDATA%\victory\mods\Kerosene"
 ```
 
 Then *Menu Settings > Reload Data Files* (or restart).
@@ -232,7 +232,7 @@ simulated game and checks every native call's cell count against the NativeDB (`
 - While a plugin blocks game input, `GetAsyncKeyState` returns nothing to plugins too; use the keyboard handler.
 - Probe before building: `trace count 10` in `ViceConsole.run` counts every native the game's scripts call for
   10 s (cheap, safe). If the game never calls a native, test it with one `lab.run` line before writing a feature
-  on it. Most native names are carried over from GTA V and only `verified-*` entries in the NativeDB are proven.
+  on it. Most native names are carried over from the previous title and only `verified-*` entries in the NativeDB are proven.
 - Research folders: `research\larp` (running ViceHook and Kerosene under larp / CNF), `research\cash` (wallet, read only), `research\map` (fog of war, N/A),
   `research\relationships` (ped attitudes and wanted tuning, untested), `research\visuals` (how the overlay draws
   and captures, what ESP is built on, what's next).
@@ -244,13 +244,11 @@ simulated game and checks every native call's cell count against the NativeDB (`
   [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) branch: upstream 0.3.2 (which merged the
   darner support, [pull request #3](https://github.com/0x000NULL/vicehook/pull/3)) plus larp support and SDL 3 pads,
   offered upstream as a pull request.
-- ScriptHook VI's GTA VI NativeDB (CC BY 4.0): native names and signatures, through ViceHook's `natives.h`.
+- ScriptHook VI's NativeDB (CC BY 4.0): native names and signatures, through ViceHook's `natives.h`.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
 - vicerpf: archive tool used by the data scripts in `tools/`.
-- [GTA VI Landmarks Data](https://map.gtadb.org) (CC BY 4.0) by gtadb.org and contributors: the positions in
-  `locations.txt`. Changes: reformatted for Kerosene, regions and categories added, only places with a position kept.
 
-Not affiliated with Rockstar Games or Take-Two. Story mode only; Kerosene never touches online play. This repository
+Not affiliated with or endorsed by any game publisher. All trademarks belong to their owners. Story mode only; Kerosene never touches online play. This repository
 contains no game files: the scripts in `tools/` read your own copy.
 
 ## Licence

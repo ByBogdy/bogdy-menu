@@ -1,6 +1,6 @@
 // Kerosene - wardrobe: the story characters' clothing, hair and cosmetics through the game's own inventory.
 //
-// GTA VI keeps Jason's and Lucia's clothes as inventory items (the same item database the shops sell from):
+// The game keeps Jason's and Lucia's clothes as inventory items (the same item database the shops sell from):
 //   root ─ character (item 0x4F31C2D3, one per story character) ─ wardrobe (0x350BCC77 in slot 0x3DABBFA7)
 //        ─ every clothing / cosmetic item the character owns, in its category slot, flag byte +0x28 = worn.
 // Reading that tree tells exactly what the character has on; _INVENTORY_EQUIP_ITEM_WITH_GUID puts an owned item

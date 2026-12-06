@@ -49,7 +49,6 @@ void load() {
     // Bogdy Menu starts in Bogdy Noir (no forced holiday theme); Christmas (Limited) stays in the list.
     s.showLogo = ini.geti("show_logo", s.showLogo) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
-    s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
     {
@@ -83,7 +82,6 @@ void save() {
     ini.seti("holiday_2026", 1);
     ini.seti("show_logo", s.showLogo);
     ini.seti("show_hints", s.showHints);
-    ini.seti("pricedown_headings", s.pricedown);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
     ini.set("language", s.language == 1 ? "en" : s.language == 2 ? "es" : "auto");
@@ -119,15 +117,14 @@ int buildMenu() {
         })
         .toggle("Show Logo Banner", &s.showLogo, "Your own banner (BogdyMenu\\banner.png) in the header, or the drawn Bogdy Menu wordmark.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
-        .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Experimental Options", &s.experimental,
-                "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
+                "EXP options are built on natives whose arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
                 "For OBS: while the menu is closed, Bogdy Menu draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording and Ghost Observer. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
-        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the BogdyMenu folder.", [] {
+        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and your own locations.txt (if any) from the BogdyMenu folder.", [] {
             models::load();
             bookmarks::load();
             locations::load();
@@ -245,12 +242,12 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". A story-mode menu for GTA VI under VIctory-AMD, built on the ViceHook SDK.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". A story-mode menu for the supported title under VIctory-AMD, built on the ViceHook SDK.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
         .info("Kerosene", "The menu Bogdy Menu is based on, by ACDevkit: github.com/ACDevkit/Kerosene (MIT). Copyright (c) 2026 the Kerosene authors.", [] { return std::string(KEROSENE_VERSION_STRING); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
-        .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
-        .info("Model Names", "Public GTA VI name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
+        .info("NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
+        .info("Model Names", "Public model name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
         .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
     return id;
 }

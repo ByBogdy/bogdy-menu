@@ -867,80 +867,6 @@ int titleTex(Menu& m) {
     return m.tex;
 }
 
-// ---- Pricedown headings: one PNG per character from Kerosene\pricedown (tools\make_pricedown_glyphs.py) ----
-namespace pd {
-enum Set { White, Gold };
-struct Glyph { float adv = 0.f, width = 0.f; int tex[2] = {-1, -1}; };
-Glyph g_glyphs[128];
-std::map<int, float> g_kern;  // (a << 8 | b) -> adjust
-float g_cap = 1.f, g_pad = 0.f, g_height = 1.f, g_baseline = 0.f;
-int g_state = 0;  // 0 not loaded, 1 ready, -1 missing
-
-bool ready() {
-    if (!settings.pricedown) return false;
-    if (g_state) return g_state > 0;
-    g_state = -1;
-    std::string text;  // util::readLines, not ifstream(wstring): that constructor is MSVC-only and breaks the simulator
-    for (const std::string& l : util::readLines(util::dataDir() + L"pricedown\\metrics.txt")) text += l + "\n";
-    std::istringstream in(text);
-    std::string kind;
-    int glyphs = 0;
-    while (in >> kind) {
-        if (kind == "font") {
-            in >> g_cap >> g_pad >> g_height >> g_baseline;
-        } else if (kind == "c") {
-            int code; float adv, width;
-            in >> code >> adv >> width;
-            if (code < 32 || code > 126) continue;
-            Glyph& g = g_glyphs[code];
-            g.adv = adv; g.width = width;
-            if (code == 32) continue;
-            for (int s = 0; s < 2; ++s)
-                g.tex[s] = loadTexture(util::fmt("pricedown\\%c_%03d.png", s ? 'g' : 'w', code));
-            if (g.tex[0] >= 0 && g.tex[1] >= 0) ++glyphs;
-        } else if (kind == "k") {
-            int a, b; float k;
-            in >> a >> b >> k;
-            g_kern[a << 8 | b] = k;
-        } else {
-            std::getline(in, kind);
-        }
-    }
-    if (glyphs >= 90) g_state = 1;
-    else util::log("BogdyMenu\\pricedown\\ letters missing: headings use the overlay font");
-    return g_state > 0;
-}
-
-float kern(unsigned char a, unsigned char b) {
-    auto it = g_kern.find(int(a) << 8 | int(b));
-    return it == g_kern.end() ? 0.f : it->second;
-}
-
-// Width of s in screen units when its capitals are capH (screen-height units) tall.
-float width(const std::string& s, float capH) {
-    const float sx = capH / g_cap * (g_winH / g_winW);
-    float px = 0.f;
-    for (size_t i = 0; i < s.size(); ++i) {
-        const unsigned char c = (unsigned char)s[i];
-        if (c >= 32 && c <= 126) px += g_glyphs[c].adv + (i + 1 < s.size() ? kern(c, (unsigned char)s[i + 1]) : 0.f);
-    }
-    return px * sx;
-}
-
-// Draws s with its capitals centred on cy; align 0 left, 1 centre, 2 right.
-void draw(const std::string& s, float x, float cy, float capH, Set set, float opacity, int align) {
-    const float sy = capH / g_cap, sx = sy * (g_winH / g_winW);
-    float pen = x - (align == 1 ? width(s, capH) * 0.5f : align == 2 ? width(s, capH) : 0.f);
-    const float top = SnapY(cy - (g_baseline - g_cap * 0.5f) * sy);
-    for (size_t i = 0; i < s.size(); ++i) {
-        const unsigned char c = (unsigned char)s[i];
-        if (c < 32 || c > 126) continue;
-        const Glyph& g = g_glyphs[c];
-        if (g.tex[set] >= 0) drawImage(g.tex[set], pen - g_pad * sx, top, g.width * sx, g_height * sy, opacity * g_alpha);
-        pen += (g.adv + (i + 1 < s.size() ? kern(c, (unsigned char)s[i + 1]) : 0.f)) * sx;
-    }
-}
-}  // namespace pd
 }  // namespace
 
 // ---------------------------------------------------------------------------------------------
@@ -1343,15 +1269,8 @@ void drawMenu() {
         drawImage(tt, SnapX(x + th::PadX), SnapY(tcy - h * 0.5f), tw, h, g_alpha);
     } else {
         std::string title = g_nav.size() == 1 ? i18n::tr("MAIN MENU") : util::upper(i18n::tr(m.title));
-        if (pd::ready()) {
-            float cap = th::TitleH * 0.50f;
-            title = i18n::fold(title);  // the Pricedown letters are ASCII only
-            const float tw = pd::width(title, cap), room = w * 0.68f;
-            if (tw > room) cap *= room / tw;
-            pd::draw(title, x + th::PadX, tcy, cap, pd::White, 1.f, 0);
-        } else {
-            textShadow(fit(title, w * 0.68f, th::TextTitle), x + th::PadX, tcy, th::TextTitle, th::TextSel, 0);
-        }
+        // Headings use the overlay's own font (Segoe UI); no bundled font images.
+        textShadow(fit(title, w * 0.68f, th::TextTitle), x + th::PadX, tcy, th::TextTitle, th::TextSel, 0);
     }
     text(util::fmt("%d / %d", n > 0 ? f.sel + 1 : 0, n), x + w - th::PadX, tcy, th::TextSmall, th::TextDim, 2);
     y += th::TitleH;

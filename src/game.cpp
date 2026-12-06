@@ -617,7 +617,7 @@ std::vector<Vehicle> vehiclesNear(const Ped& who, int max) {
 // ---- camera rotation units ---------------------------------------------------------------------------
 namespace {
 int g_degVotes = 0, g_radVotes = 0;
-int g_units = 0;  // 0 unknown (assume degrees, as GTA V), 1 degrees, 2 radians
+int g_units = 0;  // 0 unknown (assume degrees, as the previous title), 1 degrees, 2 radians
 
 Vector3 dirFrom(Vector3 rot, bool degrees) {
     const float k = degrees ? 0.01745329252f : 1.0f;
@@ -668,7 +668,7 @@ bool worldToScreen(Vector3 w, float* sx, float* sy) {
         if (nativeWorked) return false;  // the native works: this point is simply off screen
         ++nativeFails;                   // never worked yet: try our own projection
     }
-    // Own projection from the rendered camera (vertical FOV in degrees, as in GTA V).
+    // Own projection from the rendered camera (vertical FOV in degrees, as in the previous title).
     Vector3 cam = CAM::GET_FINAL_RENDERED_CAM_COORD();
     Vector3 rot = CAM::GET_FINAL_RENDERED_CAM_ROT(2);
     float fov = CAM::GET_FINAL_RENDERED_CAM_FOV();

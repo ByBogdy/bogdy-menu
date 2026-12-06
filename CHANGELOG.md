@@ -2,7 +2,21 @@
 
 Bogdy Menu is a fork of [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT). Our versions are
 `BOGDY_MENU_VERSION_STRING` in `src/version.h`; the Kerosene release each one is based on is `KEROSENE_VERSION_STRING`.
-Kerosene's own changelog follows ours, unchanged.
+Kerosene's own changelog follows ours (game and place names neutralised in 0.1.1).
+
+## Bogdy Menu 0.1.1 (2026-12-06) - based on Kerosene 0.8.1-alpha
+
+Changed
+- **Headings use the overlay font.** The image-letter page titles and their font images are gone (their image
+  folder and the Menu Settings toggle); every title is drawn in the overlay's own Segoe UI, as rows are.
+  The old headings line in the settings file is ignored.
+- **No place list is shipped.** `locations.txt` is no longer in the zip. Locations (main menu and Teleport &
+  Bookmarks > Saved Locations) only shows up when you put your own `locations.txt` in the `BogdyMenu` folder
+  (`id | x | y | z | region | district | category | flags | name | area`); everything else is unchanged.
+- **Neutral wording.** Menu texts, README, credits and install notes name "the supported title" instead of the
+  game; the trademark note is now generic. Attributions kept: Kerosene (MIT, ACDevkit), ViceHook (MIT), MinHook
+  (BSD-2), NativeDB from ScriptHook VI (CC BY 4.0), model name list (MIT).
+- Engine handshake exports (`bogdy_engine_menu_open`, `bogdy_menu_hold`) unchanged.
 
 ## Bogdy Menu 0.1.0 (2026-12-06) - based on Kerosene 0.8.1-alpha
 
@@ -137,13 +151,13 @@ Added
   you land after switching it off, so a high exit can't kill you. Teleports and bookmarks work while flying. Turning
   the freecam or Ghost Observer on switches noclip off, and a hot reload during noclip gives back collision and
   movement (`src/noclip.cpp`).
-- **Locations: teleport to 1,414 named places.** Main menu > Locations (also on Teleport & Bookmarks): search by
-  name, street or area; Nearest to You (the 40 closest, with distances); Recent; By Region (Vice City and Vice Beach
+- **Locations: teleport to named places.** Main menu > Locations (also on Teleport & Bookmarks): search by
+  name, street or area; Nearest to You (the 40 closest, with distances); Recent; By Region (the city and the beach
   by district, every town, the counties, the keys and islands); By Category (hotels, food & drink, shops, gas
   stations, transport, emergency & government, entertainment, nature & landmarks, homes, industrial, services);
   and Interiors (192 buildings with an interior). You're dropped onto the ground once it has loaded, like the
-  waypoint teleport, and Undo Last Teleport takes you back. Positions come from the GTA VI Landmarks Data
-  (CC BY 4.0, gtadb.org and contributors) and are community-placed, so they're approximate: if you land off, go to
+  waypoint teleport, and Undo Last Teleport takes you back. Positions came from a community map dataset (no longer shipped since Bogdy Menu 0.1.1)
+  and are community-placed, so they're approximate: if you land off, go to
   the right spot and use **Fix Last Location**. That saves the exact spot with its height (`locations_fixes.txt`)
   and recalibrates every other place (one fix shifts the whole map, two or more far apart also correct scale and
   rotation). Places the mappers mark as unconfirmed, closed or demolished say so. `locations.txt` is plain text:
@@ -180,7 +194,7 @@ Fixed
   fell back to the `GET_CLOSEST_*` calls whenever the game's own list was empty (as it is during loading), and the
   first visuals build also probed with them. Now nothing calls them unless the game's list can't be read at all
   (this also covers World's Freeze Traffic and the NPC Inspector), and visuals wait 10 seconds after loading.
-- **The simulator builds again** (`tests/sim/run_sim.sh`): the Pricedown title loader opened its file with an
+- **The simulator builds again** (`tests/sim/run_sim.sh`): the heading-letters loader opened its file with an
   MSVC-only wide-path stream (now `util::readLines`, same behaviour in game), and the shim was missing `MoveFileW`.
   13 of its 82 checks fail (bookmarks, waypoint, Mission, Menu Settings navigation); they fail the same way without
   this release's new rows and are still to be looked at.
@@ -199,7 +213,7 @@ Changed
   and turning Experimental Options off no longer stops Top Speed Boost being applied when you get into a vehicle.
   Checked with the new speedometer's peak speed.
 - **Custom paint, liveries and part upgrades stay N/A, now with the reason.** Traced and tested in game
-  (the mod shop under VIctory and darner): the game has no GTA V-style colour setter. Paint and parts are
+  (the mod shop under VIctory and darner): the game has no classic colour setter. Paint and parts are
   item-database items that the shop's own script fits, and a slot / fit / remove call from a plugin runs without a
   fault but does nothing outside the shop; the paint call takes a data block whose contents aren't known. Wardrobe
   clothing has the same limit (the game applies it through the closet / shop sequence). The Vehicle Options rows
@@ -216,13 +230,13 @@ Changed
   875 you were paid), but replaying those calls from a plugin paid nothing extra, and a second trace found no call that
   carries the payout.
   Details in `research\cash\NOTES.md`. The read-only balance is in this build (Player > Cash).
-- **Reveal Map is N/A, with what was tried.** World > Reveal Map says why. In GTA VI the fog-of-war reveal native
+- **Reveal Map is N/A, with what was tried.** World > Reveal Map says why. In this game the fog-of-war reveal native
   (`SET_MINIMAP_FOW_REVEAL_COORDINATE`) takes a fog-map hash as well as the point, and none tried (0, `world`,
-  `leonida`, `MAP_WORLD`, in several fogged places) cleared any of the pause map's fog. A 30-second count of every
+  the map name, `MAP_WORLD`, in several fogged places) cleared any of the pause map's fog. A 30-second count of every
   native the game's scripts call in free roam found no fog native at all, so the game clears the fog itself and its
   scripts can't tell us the hash. Details and next steps in `research\map\NOTES.md`.
 - **Ped relationships and wanted tuning were looked at and aren't in 0.8.** Their natives are in the table but none
-  is verified in GTA VI, and the same free-roam count showed the game's scripts never call them, while they call the
+  is verified in this game, and the same free-roam count showed the game's scripts never call them, while they call the
   law-incident natives (`IS_LAW_INCIDENT_ACTIVE`, `IS_INCIDENT_VALID`, `_GET_CRIME_DISPATCH_TYPE_FOR_PLAYER`) dozens
   of times a second. Nothing was built; the first tests to run are in `research\relationships\NOTES.md`.
 
@@ -275,7 +289,7 @@ Changed
 Fixed
 - **Bodyguards running from a fight.** The cause was found in the game's own data: the security outfits use the game's
   "guard" combat profile, which gives up and flees once it's outnumbered and has a 30% chance to run as the last one
-  standing. The settings meant to turn that off were GTA V's numbers, which point at unrelated settings in this game.
+  standing. The settings meant to turn that off were the previous title's numbers, which point at unrelated settings in this game.
   The squad now gets this game's real ones: never flee, always fight, no cover, no charging or chasing, no backing
   away, no flinching from hits. They stand by you and shoot back, whatever arrives.
 - **No more freezing or popping.** The 0.6.5 hold (pinning them in place every frame) and the mid-fight pull-back
@@ -344,7 +358,7 @@ Changed
 Added
 - **Christmas (Limited) theme**, the default for the holidays: candy red and pine green accents, a red-to-pine banner with falling snow and a snow cap, a gold "HOLIDAY EDITION" tag, a candy-cane stripe on the title bar, and a string of C9-style bulbs around the whole menu: glass bulbs on green sockets pointing outward, a twisted cord drooping between them, a soft glow per bulb, and a few bulbs fading out and back on their own timers. The light sprites ship in `ViceVI\xmas\` (made by `tools\make_xmas_sprites.py`); without them the menu just skips the lights. Existing installs switch to it once; picking another theme in Menu Settings > Accent Color sticks. All earlier themes are unchanged.
 
-- **Pricedown headings.** Page titles (and the holiday tag) in the GTA Pricedown font with a black outline and drop shadow. ViceHook's overlay only draws Segoe UI, so the letters are images in `ViceVI\pricedown\` (made by `tools\make_pricedown_glyphs.py` from an installed Pricedown); rows stay in Segoe UI for readability. Menu Settings > Pricedown Headings turns it off.
+- **Image-letter headings.** Page titles drawn from per-letter images with a black outline and drop shadow (removed in Bogdy Menu 0.1.1).
 
 Known issues
 - **Wardrobe changes don't show.** The 0.4.1 rebuild doesn't apply the inventory: the respawn restores the character's saved look and puts them at their current spawn point (a teleport). The game applies clothing through its closet and shop animation sequence, which a plugin can't drive yet.
@@ -422,7 +436,7 @@ Fixed
   into an invisible ped and hid Jason, so it looked like you vanished. Every ped Vice VI creates is now shown
   (model changer, NPC spawns, clones, outfit swaps), and the changer re-shows the new ped for 2 s in case the game
   hides it again. Seen on screen: Chester, a cop, Cs Mandy and others visible and walkable, phone camera working.
-- **Model changer is now GTA V-style end to end:** the new ped is created just above you and put exactly where
+- **Model changer is now classic-style end to end:** the new ped is created just above you and put exactly where
   you were (same heading, same vehicle seat if you were driving or riding), at full health. Choosing your own
   story character's model just restores it. Your hidden story character follows you (25 m below, frozen, no
   collision) so the story system never parks it and Restore is instant; if the game drops it anyway, Restore
@@ -430,7 +444,7 @@ Fixed
   If the borrowed ped dies you're switched back to your story character after 2.5 s instead of soft-locking the
   death flow.
 - **Run Speed did nothing.** SET_PED_MOVE_RATE_OVERRIDE drops any value above 1.15 (handler at game+0x4BE35C0),
-  and the slider sent 1.1-3.0. On-foot speed in GTA VI comes from the animation: SET_ENTITY_VELOCITY is
+  and the slider sent 1.1-3.0. On-foot speed in this game comes from the animation: SET_ENTITY_VELOCITY is
   overwritten the next frame and warping the ped every frame stops it. Run Speed now sets the rate up to 1.15 and
   adds a small, speed-limited forward push while you walk, run or sprint on the ground. Measured: sprint peak
   6.8-7.1 m/s -> 8.0-8.4 m/s at 1.5x. The slider is 1.00-1.50x (older saved values are clamped).

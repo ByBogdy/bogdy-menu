@@ -12,7 +12,7 @@ void setChoice(int choice);                   // 0 auto, 1 English, 2 Spanish (u
 // unknown strings stay English. Format strings keep their printf specifiers (tools/check_i18n.py checks it).
 std::string tr(const std::string& en);
 const char* trc(const char* en);              // same, for format strings (the result lives as long as the program)
-std::string fold(const std::string& s);       // Spanish accented letters to plain ASCII (for the Pricedown glyphs)
+std::string fold(const std::string& s);       // Spanish accented letters to plain ASCII (kept for ASCII-only output)
 extern const char* const kChoiceNames[];      // "Auto (Windows)", "English", "Espanol"
 extern const int kChoiceCount;
 }  // namespace i18n

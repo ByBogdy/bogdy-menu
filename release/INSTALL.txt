@@ -1,7 +1,7 @@
 KEROSENE {VERSION}  -  install guide
 ====================================
 
-A story-mode mod menu for GTA VI (Xbox Series 1.0.2.1), for VIctory, foxhound and darner.
+A story-mode mod menu for the supported title (Xbox Series 1.0.2.1), for VIctory, foxhound and darner.
 Offline only. It never touches online play.
 
 Playing under larp (CNF) or GIMZZY's larp build? Download Kerosene-{VERSION}-larp.zip instead: it is laid out for larp
@@ -80,7 +80,7 @@ GOOD TO KNOW
 
 - Rows marked EXP are experimental. Rows marked N/A can't work in this game build yet; the row
   says what to use instead. Menu Settings > Diagnostics checks everything live.
-- Not affiliated with Rockstar Games or Take-Two Interactive. This zip contains no game files.
+- Not affiliated with or endorsed by any game publisher. All trademarks belong to their owners. This zip contains no game files.
 - Licences for Kerosene, ViceHook and the data they use are in the "licenses" folder.
 
 Website:  https://kerosene.gg

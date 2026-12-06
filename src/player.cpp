@@ -40,7 +40,7 @@ void neverWantedChanged() {
 }  // namespace
 
 // Run Speed. Why the old slider did nothing: SET_PED_MOVE_RATE_OVERRIDE drops any value above 1.15 (its handler
-// at game+0x4BE35C0 returns early when rate > 1.15f), and Kerosene sent 1.1-3.0. In GTA VI the player's on-foot
+// at game+0x4BE35C0 returns early when rate > 1.15f), and Kerosene sent 1.1-3.0. In this game the player's on-foot
 // speed comes from the animation (root motion): SET_ENTITY_VELOCITY is overwritten the next frame and warping the
 // ped every frame stops it dead. What does move a sprinting player is a small relative forward force of type 1
 // (measured in game 2026-12-02: sprint peak 7.0 m/s -> 7.5 m/s at 0.6, 7.8 m/s at 1.0; a type-0 push of 3.0 flung
@@ -147,7 +147,7 @@ int buildMenu() {
         .info("Cash", "Read only: your story character's wallet, as the game's inventory reports it (refreshed twice a second). "
               "Bogdy Menu can't change it: no native writes the wallet. n/a while it can't be read.", cashText).exp()
         .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
-        .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Faster walking, running and sprinting on foot. GTA VI drives on-foot speed from animation and ignores move rates above 1.15, so the gain tops out around +15-20%.",
+        .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Faster walking, running and sprinting on foot. The game drives on-foot speed from animation and ignores move rates above 1.15, so the gain tops out around +15-20%.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
         .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit.", changed(&State::noRagdoll))
         .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")

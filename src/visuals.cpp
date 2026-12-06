@@ -579,7 +579,7 @@ void drawRadar(Vec3 me) {
     if (!S.radarRotate) ui::rect(px - ui::PX(1.5f), py - ui::PY(1.5f), ui::PX(3), ui::PY(3), alpha(0xFFFFFFFF, a));
 }
 
-const char* compass(float deg) {  // GTA heading: 0 north, counter-clockwise
+const char* compass(float deg) {  // game heading: 0 north, counter-clockwise
     static const char* const k[] = {"N", "NW", "W", "SW", "S", "SE", "E", "NE"};
     return k[int(std::fmod(deg + 22.5f + 360.f, 360.f) / 45.f) % 8];
 }
@@ -757,7 +757,7 @@ int buildMenu() {
         .integer("Thickness", &S.chThick, 1, 6, 1, "%d px", "Line thickness.", sv)
         .integer("Gap", &S.chGap, 0, 16, 1, "%d px", "Space in the middle.", sv)
         .toggle("Outline", &S.chOutline, "A dark edge so it shows on bright scenes.", sv)
-        .toggle("Only When Aiming", &S.chAiming, "Only while you aim a weapon (IS_PLAYER_FREE_AIMING, not yet verified in GTA VI).", sv).exp();
+        .toggle("Only When Aiming", &S.chAiming, "Only while you aim a weapon (IS_PLAYER_FREE_AIMING, not yet verified in game).", sv).exp();
 
     const int radarM = ui::create("Radar");
     ui::get(radarM)

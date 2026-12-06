@@ -74,7 +74,7 @@ bool exists(Handle e);
 bool isPed(Handle e);
 bool isDead(Handle e);
 Vec3 position(Handle e);
-float heading(Handle e);                            // the game's own unit (radians in GTA VI)
+float heading(Handle e);                            // the game's own unit (radians in this game)
 void setHeading(Handle e, float h);
 Vec3 offset(Handle e, float right, float forward, float up);  // a point relative to the entity
 float speed(Handle e);                              // m/s

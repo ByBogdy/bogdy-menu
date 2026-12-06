@@ -220,7 +220,7 @@ ES = {
     "Freeze Clock": "Congelar reloj",
     "Freeze Player": "Congelar jugador",
     "Freeze Traffic & Peds": "Congelar tráfico y peatones",
-    "GTA VI NativeDB": "GTA VI NativeDB",
+    "NativeDB": "NativeDB",
     "Game Build": "Versión del juego",
     "Game Speed": "Velocidad del juego",
     "Game Time": "Hora del juego",
@@ -314,7 +314,6 @@ ES = {
     "Position Y": "Posición Y",
     "Previous Outfit": "Conjunto anterior",
     "Previous Ped": "Peatón anterior",
-    "Pricedown Headings": "Títulos en Pricedown",
     "Primary Blue": "Primario azul",
     "Primary Green": "Primario verde",
     "Primary Red": "Primario rojo",
@@ -437,7 +436,6 @@ ES = {
     "Pin to Favourites": "Fijar en Favoritos",
     "Navigate": "Moverse",
     "Pad: Open / Close": "Mando: abrir / cerrar",
-    "Landmarks": "Lugares emblemáticos",
     "Licences": "Licencias",
     "Nothing pinned yet": "Aún no hay nada fijado",
 
@@ -463,8 +461,13 @@ ES = {
     "Armed guards that follow you, ride with you and fight anyone who comes for you.":
         "Guardias armados que te siguen, van contigo y luchan contra quien venga a por ti.",
     "Ghost Observer, detached freecam, saved locations.": "Observador fantasma, cámara libre separada, lugares guardados.",
-    "Teleport to 1,400+ named places: search, nearest, by region or category, interiors.":
-        "Teletranspórtate a más de 1.400 lugares: buscar, más cercanos, por región o categoría, interiores.",
+    "Teleport to your named places (locations.txt): search, nearest, by region or category, interiors.":
+        "Teletranspórtate a tus lugares con nombre (locations.txt): buscar, más cercanos, por región o categoría, interiores.",
+    "Your named places (locations.txt): search, nearest, by region or category.":
+        "Tus lugares con nombre (locations.txt): buscar, más cercanos, por región o categoría.",
+    "Every region in your list, by district or town.": "Cada región de tu lista, por distrito o pueblo.",
+    "Places checked in game (exact) and the calibration's mean error on them.":
+        "Lugares comprobados en el juego (exactos) y el error medio de la calibración en ellos.",
     "Waypoint, coordinates and your saved spots.": "Destino, coordenadas y tus lugares guardados.",
     "Freeze traffic and peds, riot mode, clear area, density.": "Congelar tráfico y peatones, modo disturbio, limpiar zona, densidad.",
     "ESP for peds and vehicles, waypoint marker, crosshair, radar, info panel, hide from capture.":
@@ -479,17 +482,16 @@ ES = {
     "Vertical position (0 = top edge).": "Posición vertical (0 = borde superior).",
     "Width as a fraction of the screen.": "Ancho como fracción de la pantalla.",
     "Show the controls under the menu.": "Muestra los controles debajo del menú.",
-    "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.": "Títulos de página con la fuente Pricedown de GTA. No: la Segoe UI del overlay.",
     "Raise or lower text inside its rows if it sits off-centre on your setup.": "Sube o baja el texto dentro de las filas si no queda centrado en tu equipo.",
-    "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.":
-        "Las opciones EXP usan nativas cuyos argumentos en GTA VI aún no están confirmados en el juego. No: quedan bloqueadas.",
+    "EXP options are built on natives whose arguments aren't confirmed in game yet. Off: they're locked.":
+        "Las opciones EXP usan nativas cuyos argumentos aún no están confirmados en el juego. No: quedan bloqueadas.",
     "For OBS: while the menu is closed, Bogdy Menu draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.":
         "Para OBS: con el menú cerrado, Bogdy Menu no dibuja nada (ni marcador, ni barra de cámara libre, ni avisos). Tecla: mira Teclas rápidas.",
     "The keys that open the menu, toggle clean recording and Ghost Observer. Press one, then the new key.":
         "Las teclas que abren el menú, el modo grabación limpia y el observador fantasma. Pulsa una y luego la tecla nueva.",
     "What this game build supports, checked live.": "Lo que admite esta versión del juego, comprobado en vivo.",
-    "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the BogdyMenu folder.":
-        "Vuelve a leer vehicles.txt, peds.txt, bookmarks.txt y locations.txt de la carpeta BogdyMenu.",
+    "Re-read vehicles.txt, peds.txt, bookmarks.txt and your own locations.txt (if any) from the BogdyMenu folder.":
+        "Vuelve a leer vehicles.txt, peds.txt, bookmarks.txt y tu propio locations.txt (si existe) de la carpeta BogdyMenu.",
     "Switch off every Bogdy Menu effect: player, world, visuals, NPC, freecam, noclip.":
         "Apaga todos los efectos de Bogdy Menu: jugador, mundo, visuales, NPC, cámara libre, noclip.",
     "Default position, size and colours.": "Posición, tamaño y colores por defecto.",
@@ -511,7 +513,7 @@ ES = {
     "The emulator the game runs in, and its version when the program has one.": "El emulador donde corre el juego y su versión si el programa la tiene.",
     "Which key does what in the game, the engine and this menu.": "Qué hace cada tecla en el juego, el motor y este menú.",
     "Gamepad navigation options.": "Opciones para moverse con el mando.",
-    "Kerosene, ViceHook, MinHook, NativeDB, gtadb.org: authors and licences.": "Kerosene, ViceHook, MinHook, NativeDB, gtadb.org: autores y licencias.",
+    "Kerosene, ViceHook, MinHook, NativeDB: authors and licences.": "Kerosene, ViceHook, MinHook, NativeDB: autores y licencias.",
     "This menu. Change it in Menu Settings > Hotkeys.": "Este menú. Se cambia en Ajustes del menú > Teclas rápidas.",
     "Hides everything this menu draws while it is closed.": "Oculta todo lo que dibuja este menú mientras está cerrado.",
     "Frozen, invisible, ignored, freecam.": "Congelado, invisible, ignorado, cámara libre.",

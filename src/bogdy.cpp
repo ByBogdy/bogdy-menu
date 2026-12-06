@@ -256,7 +256,7 @@ int buildMenu() {
         .action("Search Every Menu...", "Type part of a row's name (English or Spanish): every page is searched.", [] { startSearch(); })
         .link("Keys", keys, "Which key does what in the game, the engine and this menu.")
         .link("Pad", pad, "Gamepad navigation options.")
-        .link("Credits", credits, "Kerosene, ViceHook, MinHook, NativeDB, gtadb.org: authors and licences.")
+        .link("Credits", credits, "Kerosene, ViceHook, MinHook, NativeDB: authors and licences.")
         .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
 
     ui::get(keys).rebuild = [](ui::Menu& m) {
@@ -289,9 +289,8 @@ int buildMenu() {
         .info("Kerosene", "Copyright (c) 2026 the Kerosene authors (ACDevkit). MIT licence. github.com/ACDevkit/Kerosene", [] { return std::string("MIT"); })
         .info("ViceHook", "Script hook, overlay and spawn calls. Ethan Aldrich, github.com/0x000NULL/vicehook. MIT licence.", [] { return std::string("MIT"); })
         .info("MinHook", "Linked into ViceHook.dll. Copyright (C) 2009-2017 Tsuda Kageyu. BSD 2-Clause.", [] { return std::string("BSD-2"); })
-        .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI (github.com/modpapi/scripthook-vi). CC BY 4.0, adapted.", [] { return std::string("CC BY 4.0"); })
-        .info("Landmarks", "Positions in locations.txt: GTADB.ORG and contributors (map.gtadb.org). CC BY 4.0, adapted.", [] { return std::string("CC BY 4.0"); })
-        .info("Model Names", "ViceViewerVI / OpenVI-CE public GTA VI name list. MIT.", [] { return std::string("MIT"); })
+        .info("NativeDB", "Native names and signatures: ScriptHook VI (github.com/modpapi/scripthook-vi). CC BY 4.0, adapted.", [] { return std::string("CC BY 4.0"); })
+        .info("Model Names", "ViceViewerVI / OpenVI-CE public model name list. MIT.", [] { return std::string("MIT"); })
         .info("Licences", "Full texts: the licenses folder of the zip, and CREDITS.md at github.com/ByBogdy/bogdy-menu.");
 
     ui::get(g_favMenu).rebuild = [](ui::Menu& m) {

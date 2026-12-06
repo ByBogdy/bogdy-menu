@@ -277,7 +277,7 @@ int buildOptions() {
         .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom secondary colour (green).").na()
         .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom secondary colour (blue).").na()
         .action("Apply Custom Paint",
-                "Not possible yet: GTA VI 1.0.2.1 has no GTA V-style colour setter. Paint and parts are item-database items "
+                "Not possible yet: build 1.0.2.1 has no classic colour setter. Paint and parts are item-database items "
                 "that the mod shop's own script fits, and the game ignores the calls from a plugin outside the shop.",
                 {}).na()
         .action("Upgrade Parts (Engine, Brakes, Gearbox)",

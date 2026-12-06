@@ -43,8 +43,11 @@ void buildMenus() {
         .link("Peds", pedM, "Spawn any ped beside you, or become one. Story, police, gangs, animals and the rest.")
         .link("NPC Inspector", npcM, "Director mode: scan, select, marker, and command nearby peds.")
         .link("Bodyguards", guardsM, "Armed guards that follow you, ride with you and fight anyone who comes for you.")
-        .link("Creator & Freecam", creator, "Ghost Observer, detached freecam, saved locations.")
-        .link("Locations", locs, "Teleport to 1,400+ named places: search, nearest, by region or category, interiors.")
+        .link("Creator & Freecam", creator, "Ghost Observer, detached freecam, saved locations.");
+    // No place list is shipped (0.1.1): Locations only shows up when the user added their own locations.txt.
+    if (locations::available())
+        ui::get(home).link("Locations", locs, "Teleport to your named places (locations.txt): search, nearest, by region or category, interiors.");
+    ui::get(home)
         .link("Teleport & Bookmarks", marks, "Waypoint, coordinates and your saved spots.")
         .link("World", worldM, "Freeze traffic and peds, riot mode, clear area, density.")
         .link("Visuals", visualsM, "ESP for peds and vehicles, waypoint marker, crosshair, radar, info panel, hide from capture.")

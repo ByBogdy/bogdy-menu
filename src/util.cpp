@@ -109,7 +109,7 @@ uint32_t joaat(const char* s) {
     return h;
 }
 
-// GTA VI model keys: the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case model name.
+// Model keys: the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case model name.
 // Checked offline against all 327 keys of the game's vehicle model table (ScriptHook VI's list, read
 // from game memory) and the player's key 0x6B13B6B43F959856 = "player_story000_00".
 static inline uint64_t rotl64(uint64_t x, int r) { return (x << r) | (x >> (64 - r)); }
