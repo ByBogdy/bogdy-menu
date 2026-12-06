@@ -414,6 +414,7 @@ int main() {
     printf("== bookmarks with typed names\n");
     tap(VK_F7); frames(10);
     CHECK(open("Saved Locations"), "opened Saved Locations");
+    CHECK(selectRow("Save Current Location..."), "found Save Current Location");
     tap(VK_RETURN); frames(2);
     for (int i = 0; i < 8; ++i) tap(VK_BACK);  // clear the default name
     type("beach shot"); tap(VK_RETURN); frames(5);
