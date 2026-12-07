@@ -51,5 +51,7 @@ jobs:
         run: |
           grep -v '^#' data/vehicles.txt | cut -d'|' -f2 | sed '/^$/d' > /tmp/veh_names.txt
           grep -v '^#' data/peds.txt | cut -d'|' -f2 | sed '/^$/d' > /tmp/kits.txt
+      - name: Unit tests (Phone Remote requests, camera path)
+        run: g++ -std=c++17 -Wall -Isrc tests/unit/unit.cpp -o /tmp/unit && /tmp/unit
       - name: Run the simulator
         run: VICEHOOK="$GITHUB_WORKSPACE/vicehook-sim" sh tests/sim/run_sim.sh

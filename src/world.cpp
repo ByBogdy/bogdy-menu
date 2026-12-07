@@ -23,6 +23,7 @@ const char* const kSpeedNames[] = {"1.0x (normal)", "0.5x", "0.25x", "0.1x"};
 int g_hour = 12, g_minute = 0;
 bool g_clockFrozen = false, g_holdWeather = false;
 int g_weather = 0, g_rain = 0;
+bool g_weatherChosen = false;  // the menu set a weather and hasn't handed it back
 double g_nextWeather = 0;
 // The weather names ViceMenu ships with, each applied in game on 2026-11-30.
 const char* const kWeathers[] = {"sunny", "am_clear", "highpressure", "am_mixed", "fog", "am_fog", "am_heavyrain",
@@ -35,7 +36,10 @@ const char* const kRainNames[] = {"Off", "Light", "Medium", "Heavy"};
 // ---- mission ----
 double g_failArmed = 0;
 
-void applyWeather() { MISC::SET_WEATHER_TYPE(util::joaat(kWeathers[g_weather]), TRUE, FALSE, TRUE, 0.0f, FALSE, FALSE); }
+void applyWeather() {
+    g_weatherChosen = true;
+    MISC::SET_WEATHER_TYPE(util::joaat(kWeathers[g_weather]), TRUE, FALSE, TRUE, 0.0f, FALSE, FALSE);
+}
 
 void unfreezeAll() {
     for (Entity& e : g_frozen)
@@ -61,6 +65,32 @@ void reset() {
     stopRiot();
     g_freeze = g_riot = false;
     if (std::fabs(g_speed - 1.f) > 0.001f) { g_speed = 1.f; MISC::SET_TIME_SCALE(1.0f); }
+}
+
+int frameCount() { return MISC::GET_FRAME_COUNT(); }
+
+Env capture() {
+    return Env{CLOCK::GET_CLOCK_HOURS(), CLOCK::GET_CLOCK_MINUTES(), g_weatherChosen ? g_weather : -1, g_traffic, g_peds,
+               g_speed, g_clockFrozen, g_holdWeather};
+}
+
+void apply(const Env& e) {
+    g_hour = e.hour;
+    g_minute = e.minute;
+    CLOCK::SET_CLOCK_TIME(g_hour, g_minute, 0, FALSE);
+    g_clockFrozen = e.clockFrozen;
+    CLOCK::PAUSE_CLOCK(g_clockFrozen ? TRUE : FALSE, FALSE);
+    if (e.weather >= 0) {
+        g_weather = e.weather;
+        applyWeather();
+        g_holdWeather = e.holdWeather;
+    } else {
+        g_holdWeather = g_weatherChosen = false;
+        MISC::CLEAR_WEATHER_TYPE_PERSIST();
+    }
+    g_traffic = e.traffic;
+    g_peds = e.peds;
+    g_speed = e.speed;  // held (and handed back at 1.0) by tick
 }
 
 int buildWorld() {
@@ -105,7 +135,7 @@ int buildTime() {
         .list("Weather", &g_weather, names(kWeatherNames), "Changes the weather as you scroll.", [] { applyWeather(); })
         .toggle("Keep This Weather", &g_holdWeather, "Re-applies the weather every 5 s so the game can't change it.")
         .action("Back to Normal Weather", "Hands the weather back to the game.", [] {
-            g_holdWeather = false;
+            g_holdWeather = g_weatherChosen = false;
             MISC::CLEAR_WEATHER_TYPE_PERSIST();
         })
         .list("Rain", &g_rain, names(kRainNames), "Rain intensity override.", [] { MISC::SET_RAIN(kRain[g_rain]); });

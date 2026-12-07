@@ -286,4 +286,34 @@ void draw();
 void reset();      // Turn Everything Off / Unload: every visual off, Hide From Capture off
 }  // namespace visuals
 
+// Bogdy Menu 0.2.0: Phone Remote (remote.cpp), Scenes (scenes.cpp), Cinema Camera (cinema.cpp).
+namespace world {
+int frameCount();  // game frames so far (scripts tick less often than the game draws)
+}  // namespace world
+namespace remote {
+bool available();  // only inside the VIctory-AMD engine
+int buildMenu();
+void tick(double now);
+void draw();
+bool set(bool on);
+std::string url();  // with the key; empty while off
+void shutdown(bool fromDllMain = false);
+}  // namespace remote
+namespace scenes {
+int buildMenu();
+void apply(int i);  // 0-3 built in, 4-7 yours
+void save(int i);   // 4-7
+std::string name(int i);
+}  // namespace scenes
+namespace cinema {
+int buildMenu();
+void addPoint();
+void play();
+void stop();
+void clear();
+void tick(float dt);
+int points();
+bool playing();
+}  // namespace cinema
+
 #include "bogdy.h"

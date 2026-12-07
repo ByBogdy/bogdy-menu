@@ -27,6 +27,7 @@ float g_speed = 1.0f, g_fov = 60.f;
 Vector3 g_lastGpRot;
 bool g_haveGpRot = false;
 player::State g_preGhost;
+bool g_driven = false;  // Cinema Camera is flying it
 const wchar_t* kStateFile = L"state.ini";
 
 float stick(SHORT v) {
@@ -129,18 +130,20 @@ void stop() {
         if (!player::state().invisible) ENTITY::SET_ENTITY_VISIBLE(p, TRUE);
     }
     g_mode = OFF;
+    g_driven = false;
     saveState(false);
 }
 
 void move(float dt) {
     // Look: follow the gameplay camera's rotation changes (mouse / right stick), plus arrow keys.
     Vector3 gr = CAM::GET_GAMEPLAY_CAM_ROT(2);
-    if (g_haveGpRot) {
+    if (g_haveGpRot && !g_driven) {  // a camera path ignores the mouse
         g_yaw += wrap180(toDeg(gr.z) - toDeg(g_lastGpRot.z));
         g_pitch += toDeg(gr.x) - toDeg(g_lastGpRot.x);
     }
     g_lastGpRot = gr;
     g_haveGpRot = true;
+    if (g_driven) return;
     if (!ui::isOpen()) {
         float turn = 90.f * dt;
         if (ui::keyDown(VK_LEFT)) g_yaw += turn;
@@ -187,6 +190,22 @@ bool position(Vector3* out) {
 }
 
 void setActive(bool on) { g_wantOn = on; }
+bool* wantFlag() { return &g_wantOn; }
+bool pose(cinemath::Pose* out) {
+    if (g_mode != SCRIPTCAM || !g_verified) return false;
+    *out = cinemath::Pose{g_pos.x, g_pos.y, g_pos.z, g_yaw, g_pitch, g_fov};
+    return true;
+}
+void drive(const cinemath::Pose& p) {
+    g_driven = true;
+    g_pos.x = p.x;
+    g_pos.y = p.y;
+    g_pos.z = p.z;
+    g_yaw = p.yaw;
+    g_pitch = p.pitch;
+    g_fov = p.fov;
+}
+void release() { g_driven = false; }
 
 void ghost(bool on) {
     if (on == g_ghost) return;
@@ -299,7 +318,7 @@ void tick(double now, float dt) {
 }
 
 void drawHud() {
-    if (g_mode == OFF || ui::hidden() || ui::isOpen()) return;
+    if (g_mode == OFF || g_driven || ui::hidden() || ui::isOpen()) return;
     std::string s = util::fmt("FREECAM %s   speed %.1fx   FOV %.0f   |   WASD move  Space/Ctrl up/down  Shift fast  Z/X zoom  %s exit ghost",
                               g_mode == NOCLIP ? "(no-clip)" : "", g_speed, g_fov, ui::keyName(ui::hotkey(ui::Hotkey::Ghost)).c_str());
     float w = float(util::utf8Len(s)) * 0.0125f * 0.56f / ui::winAspect() + ui::PX(24);

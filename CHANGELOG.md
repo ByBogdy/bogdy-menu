@@ -4,6 +4,17 @@ Bogdy Menu is a fork of [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDe
 `BOGDY_MENU_VERSION_STRING` in `src/version.h`; the Kerosene release each one is based on is `KEROSENE_VERSION_STRING`.
 Kerosene's own changelog follows ours (game and place names neutralised in 0.1.1).
 
+## Bogdy Menu 0.2.0 (2026-12-07) - based on Kerosene 0.8.1-alpha
+
+New
+- **Phone Remote** (VIctory-AMD only): scan a QR code and your phone's browser becomes a control page (god mode,
+  never wanted, heal, repair, scenes, hour, weather, game speed, cinema camera, FPS). Home network only, no app,
+  no internet. Off by default; a new random key every time it is switched on; only a fixed list of actions.
+  The connection is not encrypted: use it at home. If Windows asks about the firewall, allow it (marking your home network as Private is recommended).
+- **Scenes**: four moods (Sunset Drive, Night Storm, Foggy Morning, Quiet City) and four slots of your own, with an
+  optional outfit.
+- **Cinema Camera**: mark points with the freecam and fly smoothly through them. Needs the script camera.
+
 ## Bogdy Menu 0.1.1 (2026-12-06) - based on Kerosene 0.8.1-alpha
 
 Changed

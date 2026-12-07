@@ -21,5 +21,14 @@ Model names (MIT) - ViceViewerVI / OpenVI-CE public model name list.
 MinHook (BSD 2-Clause) - https://github.com/TsudaKageyu/minhook
   Linked into ViceHook.dll. Copyright (C) 2009-2017 Tsuda Kageyu.
 
+QR Code generator library (MIT) - https://github.com/nayuki/QR-Code-generator (v1.8.0)
+  Compiled into BogdyMenu.asi (Phone Remote). Copyright (c) Project Nayuki.
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+  to permit persons to whom the Software is furnished to do so, subject to the following conditions: the above
+  copyright notice and this permission notice shall be included in all copies or substantial portions of the
+  Software. The Software is provided "as is", without warranty of any kind, express or implied.
+
 All trademarks belong to their owners. Kerosene and Bogdy Menu are not affiliated with or endorsed by
 any game publisher. No game code, data or assets are included.

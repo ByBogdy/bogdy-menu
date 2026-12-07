@@ -133,6 +133,8 @@ int buildMenu() {
         .action("Turn Everything Off", "Switch off every Bogdy Menu effect: player, world, visuals, NPC, freecam, noclip.", [] {
             freecam::ghost(false);
             freecam::setActive(false);
+            remote::shutdown();
+            cinema::stop();
             noclip::off();
             player::reset();
             world::reset();
@@ -157,6 +159,8 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             ui::close();
+            remote::shutdown();
+            cinema::stop();
             g_unloaded = true;
             util::notify("Bogdy Menu unloaded");
         })
