@@ -23,6 +23,7 @@
 //   main.cpp       DllMain, the two script fibers, the frame loop
 #pragma once
 
+#include "cinema_math.h"
 #include "core.h"
 #include "natives.h"  // ViceHook SDK: includes main.h, types.h, nativecaller.h
 
@@ -132,7 +133,13 @@ bool outfitVariant(uint64_t key, int dir, uint64_t* out, std::string* outName);
 std::string nameOf(uint64_t key);  // model name if it's in the lists, else "0x..."
 }  // namespace peds
 namespace npc       { int buildMenu(); void tick(double now); void drawHud(); void reset(); }
-namespace world     { int buildWorld(); int buildTime(); int buildMission(); void tick(double now); void reset(); }
+namespace world {
+int buildWorld(); int buildTime(); int buildMission(); void tick(double now); void reset();
+// What a Scene stores. weather -1: the game's own.
+struct Env { int hour, minute, weather, traffic, peds; float speed; bool clockFrozen, holdWeather; };
+Env capture();
+void apply(const Env& e);
+}  // namespace world
 namespace freecam {
 int buildMenu();
 void tick(double now, float dt);
@@ -142,6 +149,10 @@ void setActive(bool on);
 void ghost(bool on);
 bool ghostOn();
 bool position(Vector3* out);  // camera position while active
+bool* wantFlag();                        // the Detached Freecam switch
+bool pose(cinemath::Pose* out);          // false unless the script camera is flying
+void drive(const cinemath::Pose& p);     // Cinema Camera takes the controls
+void release();                          // and gives them back
 void recoverAfterReload();
 }  // namespace freecam
 // Noclip: fly you (or the vehicle you're in) through everything; really moves you (noclip.cpp).
@@ -186,6 +197,8 @@ int equip(int inv, const uint64_t guid[2], bool on, uint32_t reason = 0);       
 int buildMenu();
 void tick(double now);
 void testWear(uint32_t id);  // lab: the menu's wear path
+bool currentOutfit(std::string* list, int* male);                    // worn item ids of the current story character
+void wearOutfit(int male, const std::string& list, const std::string& what);
 }
 // Entity creation: Kerosene's own path (finds the game's TLS slot itself), then ViceHook's spawn* as fallback.
 namespace vspawn {

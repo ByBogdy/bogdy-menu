@@ -179,7 +179,27 @@ void run(const std::vector<std::string>& lines) {
         auto arg = [&](size_t i) { return i < t.size() ? t[i] : std::string(); };
         util::log("lab: > %s", line.c_str());
         if (cmd == "shot") shot(arg(1).empty() ? "shot" : arg(1));
-        else if (cmd == "key") key(int(parseU64(arg(1))), std::max(1, int(parseU64(arg(2)))));
+        else if (cmd == "scene") {
+            if (arg(1) == "save") scenes::save(int(parseU64(arg(2))));
+            else scenes::apply(int(parseU64(arg(2))));
+            const world::Env e = world::capture();
+            util::log("lab: scene now %02d:%02d weather %d traffic %d peds %d speed %.2f", e.hour, e.minute, e.weather, e.traffic, e.peds, e.speed);
+        } else if (cmd == "cinema") {
+            if (arg(1) == "add") cinema::addPoint();
+            else if (arg(1) == "play") cinema::play();
+            else if (arg(1) == "clear") cinema::clear();
+            else cinema::stop();
+            cinemath::Pose p;
+            const bool flying = freecam::pose(&p);
+            util::log("lab: cinema points %d playing %d camera %d at (%.2f, %.2f, %.2f) yaw %.1f", cinema::points(), cinema::playing() ? 1 : 0,
+                      flying ? 1 : 0, p.x, p.y, p.z, p.yaw);
+        } else if (cmd == "freecam") freecam::setActive(arg(1) == "on");
+        else if (cmd == "remote") {
+            remote::set(arg(1) == "on");
+            // The link (with its key) goes to a local file, never to the log.
+            util::writeFile(util::dataDir() + L"lab\\remote.txt", remote::url());
+            util::log("lab: remote %s", remote::url().empty() ? "off" : "on");
+        } else if (cmd == "key") key(int(parseU64(arg(1))), std::max(1, int(parseU64(arg(2)))));
         else if (cmd == "wait") {
             const double end = util::now() + parseU64(arg(1)) / 1000.0;
             while (util::now() < end) WAIT(0);

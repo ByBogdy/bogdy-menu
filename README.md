@@ -10,6 +10,15 @@ Un fork de Kerosene con otro estilo, adaptado al motor VIctory-AMD (Bogdy). Lice
 [`CREDITS.md`](CREDITS.md) y [`LICENSE`](LICENSE). No es el Kerosene oficial; los problemas de Bogdy Menu se
 reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
 
+## New in 0.2.0 / Nuevo en 0.2.0
+
+- **Phone Remote / Mando móvil** (VIctory-AMD): F2 > Phone Remote > On, scan the QR with a phone on the same Wi-Fi.
+  Allow it if Windows asks (a **Private** home network is recommended). Not encrypted: home use only. / F2 > Mando móvil > activar, escanea
+  el QR con un móvil en la misma wifi. Si Windows pregunta, permítelo (mejor con la red de casa como **privada**). Sin cifrar: solo en casa.
+- **Scenes / Escenas**: hour, weather, traffic and people in one press; 4 slots of your own. / Hora, clima, tráfico y
+  gente con un botón; 4 huecos tuyos.
+- **Cinema Camera / Cámara de cine**: mark points, fly through them. / Marca puntos y recórrelos.
+
 ## English
 
 A story-mode menu for **the supported title** under the **VIctory-AMD** engine (it also runs under VIctory, darner and larp like

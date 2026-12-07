@@ -26,6 +26,9 @@ void buildMenus() {
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
     const int bogdyM = bogdy::buildMenu();
+    const int scenesM = scenes::buildMenu();
+    const int cinemaM = cinema::buildMenu();
+    ui::get(creator).link("Cinema Camera", cinemaM, "Mark camera points and fly smoothly through them.");
 
     ui::get(creator).link("Saved Locations", marks, "Your named X, Y, Z bookmarks.");
     ui::get(pedM).link("Wardrobe (Jason & Lucia)", wardrobeM, "Every piece of clothing, hairstyle, tattoo and accessory in the game.");
@@ -34,6 +37,8 @@ void buildMenus() {
         .link("Bogdy Menu", bogdyM, "Language, favourites, search every menu, keys, pad options and credits.")
         .link("Favourites", bogdy::favouritesMenu(), "Rows you pinned with Tab, from any page.")
         .action("Search Every Menu...", "Type part of a row's name (English or Spanish): every page is searched.", [] { bogdy::startSearch(); })
+        .link("Scenes", scenesM, "Hour, weather, traffic and people in one press; save your own.")
+        .link("Cinema Camera", cinemaM, "Mark camera points and fly smoothly through them.")
         .link("Player", playerM, "God mode, invisibility, wanted level, run speed, vitals.")
         .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
         .link("Vehicle Spawner", spawner, "Every vehicle in the game by category, spawn inside, despawn previous.")
@@ -44,6 +49,8 @@ void buildMenus() {
         .link("NPC Inspector", npcM, "Director mode: scan, select, marker, and command nearby peds.")
         .link("Bodyguards", guardsM, "Armed guards that follow you, ride with you and fight anyone who comes for you.")
         .link("Creator & Freecam", creator, "Ghost Observer, detached freecam, saved locations.");
+    if (remote::available())
+        ui::get(home).link("Phone Remote", remote::buildMenu(), "Control the menu from your phone: scan a QR code (home Wi-Fi).");
     // No place list is shipped (0.1.1): Locations only shows up when the user added their own locations.txt.
     if (locations::available())
         ui::get(home).link("Locations", locs, "Teleport to your named places (locations.txt): search, nearest, by region or category, interiors.");
@@ -106,6 +113,8 @@ void uiMain() {
             bodyguards::tick(now);
             world::tick(now);
             noclip::tick(now, dt);
+            remote::tick(now);
+            cinema::tick(dt);  // before freecam: it applies the pose this frame
             freecam::tick(now, dt);
             selftest::tick(now);
             lab::tick(now);
@@ -114,13 +123,14 @@ void uiMain() {
             noclip::drawHud();
             visuals::draw();
             speedometer::draw();
+            remote::draw();
         }
         WAIT(0);
     }
 }
 }  // namespace
 
-BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
     switch (reason) {
     case DLL_PROCESS_ATTACH:
         g_module = module;
@@ -130,6 +140,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(ui::onKeyboard);
         break;
     case DLL_PROCESS_DETACH:
+        if (!reserved) remote::shutdown(true);  // at process exit the server thread is already gone
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);
         break;

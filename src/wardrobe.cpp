@@ -541,6 +541,29 @@ int buildMenu() {
 
 void tick(double) {}
 
+bool currentOutfit(std::string* list, int* male) {
+    if (!reload()) return false;
+    *list = wornList();
+    *male = whoMale() ? 1 : 0;
+    return !list->empty();
+}
+
+void wearOutfit(int male, const std::string& list, const std::string& what) {
+    if (!reload()) return util::notify("Wardrobe unavailable: %s", g_cWhy.c_str());
+    if ((whoMale() ? 1 : 0) != male) return util::notify("That outfit belongs to the other character");
+    // Same pieces in any order, counting only what can still be worn: nothing to do (applying respawns).
+    auto sorted = [](const std::string& s) {
+        std::vector<std::string> v;
+        for (const std::string& h : util::split(s, ','))
+            if (owned(uint32_t(strtoul(h.c_str(), nullptr, 16)))) v.push_back(h);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    if (sorted(wornList()) == sorted(list)) return;
+    if (jobs::busy()) return util::notify("Still busy: try the outfit again in a moment");
+    applyList(list, what);
+}
+
 void testWear(uint32_t id) {
     const CatItem* c = catalog(id);
     setPiece(id, c ? label(*c) : util::fmt("%08X", id), true);
