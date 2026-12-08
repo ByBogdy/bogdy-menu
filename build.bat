@@ -78,7 +78,12 @@ set "VHLIBDIR=%~dp0build"
 
 rem ---- 3. BogdyMenu.asi -------------------------------------------------------------------------
 echo Building BogdyMenu.asi...
-cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib version.lib /OUT:build\BogdyMenu.asi
+rem The official logo (start screen, notification icon) is embedded as a resource.
+rc /nologo /fo build\bogdymenu.res src\bogdymenu.rc
+if errorlevel 1 goto fail
+rem ViceHook.dll is delay-loaded and found beside the .asi (src\vicehook_load.cpp): loaders that load mods\ by
+rem full path in name order load BogdyMenu.asi before ViceHook.dll (Windows error 126 otherwise).
+cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp build\bogdymenu.res /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib delayimp.lib /DELAYLOAD:ViceHook.dll user32.lib gdi32.lib version.lib shlwapi.lib /OUT:build\BogdyMenu.asi
 if errorlevel 1 goto fail
 
 echo.

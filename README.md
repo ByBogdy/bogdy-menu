@@ -10,6 +10,12 @@ Un fork de Kerosene con otro estilo, adaptado al motor VIctory-AMD (Bogdy). Lice
 [`CREDITS.md`](CREDITS.md) y [`LICENSE`](LICENSE). No es el Kerosene oficial; los problemas de Bogdy Menu se
 reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
 
+## New in 0.3.0 / Nuevo en 0.3.0
+
+- **Loads properly under VIctory-AMD V1.5 / Carga bien en VIctory-AMD V1.5** (Windows error 126 fixed / error 126 de Windows corregido).
+- **Premium notifications / Notificaciones premium**: black and gold, new logo. / Negro y oro, logo nuevo.
+- **Start screen / Pantalla de inicio** (opt-in): `enabled=1` in / en `mods\BogdyMenu\startscreen.ini`.
+
 ## New in 0.2.0 / Nuevo en 0.2.0
 
 - **Phone Remote / Mando móvil** (VIctory-AMD): F2 > Phone Remote > On, scan the QR with a phone on the same Wi-Fi.

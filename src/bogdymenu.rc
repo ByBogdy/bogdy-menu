@@ -1,0 +1,5 @@
+// Bogdy Menu - embedded resources: the official logo (2026-12-08).
+#include "resource.h"
+
+IDR_LOGO_LARGE RCDATA "res\\logo-1024.png"
+IDR_LOGO_SMALL RCDATA "res\\logo-128.png"

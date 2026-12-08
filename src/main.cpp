@@ -1,8 +1,12 @@
 // Kerosene - entry point. Two script fibers: the UI fiber (input, menu, per-frame features, HUD) never
 // waits; the worker fiber (jobs.cpp) runs anything that has to wait for the game.
 #include "kerosene.h"
+#include "startscreen.h"
+#include "toast.h"
+#include "vicehook_load.h"
 
 HMODULE g_module = nullptr;
+static bool g_attached = false;
 bool g_unloaded = false;
 
 namespace {
@@ -125,6 +129,7 @@ void uiMain() {
             speedometer::draw();
             remote::draw();
         }
+        toast::draw(dt);  // outside: the unload message shows too
         WAIT(0);
     }
 }
@@ -135,11 +140,20 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
     case DLL_PROCESS_ATTACH:
         g_module = module;
         DisableThreadLibraryCalls(module);
+        // ViceHook.dll is delay-loaded from our own folder: a loader may load us before it (mods\ in name order).
+        if (!vicehook::ensure()) {
+            OutputDebugStringW(L"BogdyMenu: ViceHook.dll not found beside BogdyMenu.asi; not loading.\n");
+            return FALSE;
+        }
+        g_attached = true;
         scriptRegister(module, uiMain);
         scriptRegister(module, jobs::workerMain);
         keyboardHandlerRegister(ui::onKeyboard);
+        startscreen::start(module);
         break;
     case DLL_PROCESS_DETACH:
+        if (!g_attached) break;  // a failed attach: nothing was registered
+        if (!reserved) startscreen::stop();
         if (!reserved) remote::shutdown(true);  // at process exit the server thread is already gone
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);
