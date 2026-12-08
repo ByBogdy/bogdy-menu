@@ -73,6 +73,7 @@ inline int WideCharToMultiByte(unsigned, DWORD, const wchar_t* w, int n, char* o
 inline int MultiByteToWideChar(unsigned, DWORD, const char* s, int n, wchar_t* out, int){ if(out) for(int i=0;i<n;i++) out[i]=(unsigned char)s[i]; return n; }
 inline DWORD GetTickCount(){ return (DWORD)(g_simTime*1000); }
 inline BOOL DisableThreadLibraryCalls(HMODULE){ return 1; }
+inline void OutputDebugStringW(const wchar_t*){}
 inline DWORD GetEnvironmentVariableA(const char* n, char* b, DWORD sz){ const char* v=getenv(n); if(!v) return 0; size_t l=strlen(v); if(l+1>sz) return DWORD(l+1); memcpy(b,v,l+1); return DWORD(l); }
 inline WORD GetUserDefaultUILanguage(){ return 0x0409; }
 inline HMODULE GetModuleHandleW(const wchar_t*){ return nullptr; }

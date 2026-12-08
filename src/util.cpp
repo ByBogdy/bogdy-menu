@@ -1,5 +1,6 @@
 // Kerosene - utilities: strings, hashing, paths, ini files, logging.
 #include "kerosene.h"
+#include "toast.h"
 #include <xinput.h>
 
 #include <algorithm>
@@ -34,7 +35,7 @@ void notify(const char* f, ...) {
     vsnprintf(buf, sizeof(buf), i18n::trc(f), ap);  // Bogdy Menu: Spanish when it is in effect
     va_end(ap);
     logLine((std::string("[BogdyMenu] ") + buf).c_str());
-    if (!ui::settings.cleanMode) showNotification(buf);
+    if (!ui::settings.cleanMode) toast::push(buf);
 }
 
 std::string upper(std::string s) {

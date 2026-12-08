@@ -204,6 +204,10 @@ uint64_t* nativeCall() {
     return g_ret;
 }
 }  // extern "C"
+// C++ stubs for the files the simulator leaves out (outside extern "C" so they link by their C++ names).
+namespace toast { void push(const char* s) { showNotification(s); } void draw(float) {} }
+namespace startscreen { void start(HMODULE) {} void stop() {} }
+namespace vicehook { bool ensure() { return true; } }
 
 // ------------------------------------------------------------------ the plugin's entry (main.cpp)
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID);

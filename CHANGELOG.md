@@ -4,6 +4,18 @@ Bogdy Menu is a fork of [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDe
 `BOGDY_MENU_VERSION_STRING` in `src/version.h`; the Kerosene release each one is based on is `KEROSENE_VERSION_STRING`.
 Kerosene's own changelog follows ours (game and place names neutralised in 0.1.1).
 
+## Bogdy Menu 0.3.0 (2026-12-08) - based on Kerosene 0.8.1-alpha
+
+Fixed
+- **The menu loads again under VIctory-AMD V1.5** (Windows error 126): the engine loads `mods\` by full path in name
+  order, so BogdyMenu.asi came before ViceHook.dll. ViceHook.dll is now delay-loaded from the .asi folder.
+
+New
+- **Premium notifications**: black and gold cards with the new BY BOGDY logo.
+- **Start screen** (opt-in): black and gold overlay over the title's start screen. Off by default; turn it on with
+  `enabled=1` in `mods\BogdyMenu\startscreen.ini` and restart.
+- New logo embedded (notification icon, start screen).
+
 ## Bogdy Menu 0.2.0 (2026-12-07) - based on Kerosene 0.8.1-alpha
 
 New
