@@ -106,9 +106,6 @@ void drawText(const char* s, float x, float y, float sz, uint32_t c, int a) { ++
 int createTexture(const char* p) { std::string s(p); for (char& ch : s) if (ch == 0x5C) ch = 0x2F; FILE* f = fopen(s.c_str(), "rb"); if (!f) return -1; fclose(f); g_texPaths.push_back(s); return int(g_texPaths.size() - 1); }
 void drawImage(int t, float x, float y, float w, float h, float o) { ++g_drawCount; if (g_drawOut) fprintf(g_drawOut, "I %s %f %f %f %f %f\n", g_texPaths[size_t(t)].c_str(), x, y, w, h, o); }
 void showNotification(const char* s) { g_notes.push_back(s); printf("    [notify] %s\n", s); }
-namespace toast { void push(const char* s) { showNotification(s); } void draw(float) {} }
-namespace startscreen { void start(HMODULE) {} void stop() {} }
-namespace vicehook { bool ensure() { return true; } }
 BOOL spawnObject(uint64_t, Vector3, Object*) { return FALSE; }
 BOOL spawnVehicle(uint64_t key, Vector3 p, float h, Vehicle* out) {
     scriptWait(0); scriptWait(0);
@@ -207,6 +204,10 @@ uint64_t* nativeCall() {
     return g_ret;
 }
 }  // extern "C"
+// C++ stubs for the files the simulator leaves out (outside extern "C" so they link by their C++ names).
+namespace toast { void push(const char* s) { showNotification(s); } void draw(float) {} }
+namespace startscreen { void start(HMODULE) {} void stop() {} }
+namespace vicehook { bool ensure() { return true; } }
 
 // ------------------------------------------------------------------ the plugin's entry (main.cpp)
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID);
