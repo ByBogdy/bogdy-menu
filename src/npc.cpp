@@ -1,13 +1,13 @@
-// Kerosene - NPC Inspector (director mode).
+// Bogdy Menu - NPC Inspector (director mode).
 //
 // Selection: a scan of nearby peds (game::nearbyPeds: GET_PED_NEARBY_PEDS with its layout validated in
 // game, or GET_CLOSEST_PED ring sampling), cycled with Next / Previous, or the ped you aim at
 // (GET_ENTITY_PLAYER_IS_FREE_AIMING_AT, tested in game by ViceMenu).
 // Marker: the game has no script drawing natives, so the marker is drawn on ViceHook's overlay at the
-// ped's head, projected with GET_SCREEN_COORD_FROM_WORLD_COORD (or Kerosene's own projection).
+// ped's head, projected with GET_SCREEN_COORD_FROM_WORLD_COORD (or the menu's own projection).
 // Tasks: the game added arguments to the task natives; the values used are the neutral ones (0 / -1) and
 // are marked EXP until confirmed in game. Animations have no task native in this build (no TASK_PLAY_ANIM).
-#include "kerosene.h"
+#include "menu.h"
 
 namespace npc {
 namespace {
@@ -18,7 +18,7 @@ Ped g_sel;
 double g_nextScan = 0;
 int g_weaponSet = 0;
 int g_scenario = 0;
-std::vector<std::pair<std::string, uint32_t>> g_scenarios;  // Kerosene\scenarios.txt
+std::vector<std::pair<std::string, uint32_t>> g_scenarios;  // Bogdy Menu\scenarios.txt
 
 int selIndex() {
     for (size_t i = 0; i < g_list.size(); ++i)

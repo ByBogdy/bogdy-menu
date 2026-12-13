@@ -49,13 +49,13 @@ not in the trace. Paint needs a look at those blocks.
 Test: test_apply.cmd / test_revert.cmd (ViceConsole.run) fit one preview set, then put the originals back.
 
 ## Session 3 result (18:14): parked
-From a plugin (Kerosene lab, outside the shop, Jason's car, the same entity reference the shop used), 0x5F92 /
+From a plugin (Bogdy Menu lab, outside the shop, Jason's car, the same entity reference the shop used), 0x5F92 /
 0xBAF4 / 0xF8D9 ran without a fault but did nothing: the reads returned no value (the result cell kept the
 argument) and the car didn't change. They likely only work while the shop script has the car in its
 customization state. Paint (0xA94B, data block) was never callable. Parked as N/A, 2026-12-04.
 Next idea if this is picked up again: trace what the shop calls when it opens (puts the car into that state),
 or look at the 0xA94B data block with ViceHook's peek during a respray.
-The lab `shot` command froze the game under darner: don't use it there.
+The lab `shot` command froze the game under emulator A: don't use it there.
 
 ## Session 4 result (18:45): shop-open trace, no switch found
 Four counts (outside idle, enter, shop menu idle, exit). Nothing vehicle-taking appears only on shop entry/exit.

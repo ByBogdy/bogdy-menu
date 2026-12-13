@@ -1,5 +1,5 @@
 @echo off
-rem Bogdy Menu (based on Kerosene by ACDevkit, MIT) - build BogdyMenu.asi with MSVC.
+rem Bogdy Menu (MIT, see NOTICE) - build BogdyMenu.asi with MSVC.
 rem
 rem   Double-click this file. That's it.
 rem
@@ -90,7 +90,7 @@ echo.
 echo Built build\BogdyMenu.asi
 echo.
 echo To play it: copy build\BogdyMenu.asi, and the contents of data\ as a folder named BogdyMenu,
-echo into your mods folder next to ViceHook.dll. release.bat makes the ready-to-install zip.
+echo into your mods folder next to ViceHook.dll. release-bogdy.bat makes the ready-to-install zip.
 goto done
 
 :fail

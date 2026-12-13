@@ -55,7 +55,7 @@ static void toasts(const std::wstring& out, int w, int h) {
         return r.Width;
     };
     const char* msgs[] = {
-        "Bogdy Menu v0.3.0 listo (basado en Kerosene de ACDevkit): F2 abre el men\xC3\xBA (mando: RB + cruceta izquierda)",
+        "Bogdy Menu v0.3.0 listo: F2 abre el men\xC3\xBA (mando: RB + cruceta izquierda)",
         "Teletransportado al destino",
         "El suelo no carg\xC3\xB3: colocado a la altura del destino",
         "Generado Crr_Snake_Rattlediamondbackeastern_M_00_UnaPalabraLarguisimaSinEspacios"};

@@ -1,9 +1,9 @@
-// Kerosene - developer lab: a command file for testing features in a running game without a menu.
+// Bogdy Menu - developer lab: a command file for testing features in a running game without a menu.
 //
-// Write commands to mods\Kerosene\lab.run (one per line); they run in order on the worker fiber each time
+// Write commands to mods\Bogdy Menu\lab.run (one per line); they run in order on the worker fiber each time
 // the file changes. Results go to ViceHook.log, prefixed "lab:". Nothing here runs unless that file exists.
 //
-//   shot NAME            save the game window as Kerosene\lab\NAME.bmp (960 px wide)
+//   shot NAME            save the game window as Bogdy Menu\lab\NAME.bmp (960 px wide)
 //   key VK MS            hold a key (hex or decimal virtual-key code) for MS milliseconds
 //   wait MS              wait
 //   state                log the player ped, its model, position, camera position, visibility
@@ -21,7 +21,7 @@
 //                        of half-size R m (default 300) around you, STEP m apart (default 25), on fog map HASH (0x..., decimal
 //                        or a name). 0, world, the map name and MAP_WORLD cleared nothing.
 //   fowreset HASH        RESET_MINIMAP_FOW on HASH (fogs that map again, including what you explored)
-#include "kerosene.h"
+#include "menu.h"
 
 #ifndef _WIN32
 namespace lab { void tick(double) {} }  // the simulator has no window, input or files to watch

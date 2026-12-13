@@ -1,4 +1,4 @@
-// Kerosene - entity creation that works when ViceHook's spawn* calls can't.
+// Bogdy Menu - entity creation that works when ViceHook's spawn* calls can't.
 //
 // The game creates entities through async natives that need a token for the *calling script program's*
 // create-task type (vicehook/docs/SPAWNING.md). ViceHook finds that program through the game's TLS
@@ -7,12 +7,12 @@
 // Seen in game on 2026-12-02: slot 16 had no script context, slot 33 had the context, a program with
 // 4 type ranges, and the vehicle / ped / object task types (tokens 32118 / 30611 / 30751).
 //
-// So Kerosene finds the slot itself: the TLS slot whose block has a script context at +0x1478 whose vtable
+// So Bogdy Menu finds the slot itself: the TLS slot whose block has a script context at +0x1478 whose vtable
 // and fn[4] lie in the game image, and whose fn[4] returns a program with type ranges. Everything after
 // that is ViceHook's own sequence (spawn.cpp): token lookup, create native, pin the task with the engine's
 // strong-handle helper, wait for status 5, read the entity at +0x28, release the pin. Addresses are for
 // build 1.0.2.1 (the only build ViceHook supports).
-#include "kerosene.h"
+#include "menu.h"
 
 #ifdef _WIN32
 #include <intrin.h>
@@ -128,7 +128,7 @@ uint64_t resolveStrong(uint32_t handle) {
     return rd64(slots + uint64_t((handle >> 4) & 0xFFFFFF) * stride) & 0x00FFFFFFFFFFFFFFull;
 }
 
-bool finish(uint64_t task, Entity* out, const char* what, std::string* why) {
+bool finish(uint64_t task, Entity* out, const char* what, std::string* why, bool* issued) {
     *out = Entity{};
     if (!readable(task, 0x40)) { *why = "the create native returned no task"; return false; }
     uint64_t holder[4] = {};
@@ -142,7 +142,7 @@ bool finish(uint64_t task, Entity* out, const char* what, std::string* why) {
             if (((q[2] >> 16) & 0xFF) == 5) {
                 uint64_t err = q[4], a = q[5], b = q[6];
                 reinterpret_cast<void (*)(void*, void*)>(g_imgLo + kUnpinRva)(holder, nullptr);  // only once done
-                if (err) { *why = "the game refused it"; return false; }
+                if (err) { *why = "the game refused it"; if (issued) *issued = false; return false; }  // nothing made
                 out->a = a;
                 out->b = b;
                 if (!out->valid()) { *why = "the task finished with no entity"; return false; }
@@ -164,9 +164,10 @@ bool ready(std::string* why) {
 }
 }  // namespace
 
-bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string* why) {
+bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string* why, bool* issued) {
     std::string w;
     if (!why) why = &w;
+    if (issued) *issued = false;
     if (!ready(why)) return false;
     uint64_t prog = currentProgram();
     if (!prog) { *why = "no script program found on any TLS slot"; return false; }
@@ -183,12 +184,14 @@ bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string
     nativeInit(kCreateVehicle);
     for (uint64_t c : cells) nativePush64(c);
     uint64_t task = nativeCall()[0];
-    return finish(task, out, "vehicle", why);
+    if (issued) *issued = readable(task, 0x40);  // a task exists: the game is creating it
+    return finish(task, out, "vehicle", why, issued);
 }
 
-bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why) {
+bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why, bool* issued) {
     std::string w;
     if (!why) why = &w;
+    if (issued) *issued = false;
     if (!ready(why)) return false;
     uint64_t prog = currentProgram();
     if (!prog) { *why = "no script program found on any TLS slot"; return false; }
@@ -202,7 +205,8 @@ bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why) {
     nativeInit(kCreatePed);
     for (uint64_t c : cells) nativePush64(c);
     uint64_t task = nativeCall()[0];
-    return finish(task, out, "ped", why);
+    if (issued) *issued = readable(task, 0x40);
+    return finish(task, out, "ped", why, issued);
 }
 
 // Give an inventory item (weapons are items for the story characters, whose inventory is persistent):

@@ -1,4 +1,4 @@
-// Kerosene - shared declarations for modules that still use the hook directly (core.h + the hook + game).
+// Bogdy Menu - shared declarations for modules that still use the hook directly (core.h + the hook + game).
 //
 // Layout
 //   util.cpp       strings, hashing (joaat, 64-bit model keys), paths, ini files, logging, notifications
@@ -75,13 +75,14 @@ bool restoreOriginal();                       // waits: back to your story chara
 // If you are that character, control, position and seat come back to the new ped.
 // Waits: worker fiber only.
 bool rebuildStoryCharacter(uint32_t charHash);
-bool transformed();                           // you're controlling a ped Kerosene made
+bool transformed();                           // you're controlling a ped Bogdy Menu made
 Ped basePed();                                // your story character, even while you're another ped
 uint32_t originalCharacter();                 // its persistent-character hash when known (0 if not)
 void transformTick(double now);               // UI fiber, every frame: visibility, hidden original, death
 
 bool deleteEntity(Entity& e);                 // mission entity + DELETE_*; true if it is gone
-bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out);  // worker fiber only (waits)
+// worker fiber only (waits). *issued: a create request reached the game (don't retry: issue #162).
+bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, bool* issued = nullptr);
 bool createPed(uint64_t key, Vector3 pos, float heading, Ped* out);          // worker fiber only (waits)
 bool groundZ(Vector3 at, float* z);
 Entity aimedEntity();                          // what the player is free-aiming at
@@ -110,7 +111,7 @@ extern const int kWeaponSetCount;
 namespace player {
 struct State {
     bool god = false, invisible = false, freeze = false, policeIgnore = false, everyoneIgnore = false;
-    bool neverWanted = false, noRagdoll = false, stamina = false;
+    bool neverWanted = false, noRagdoll = false, stamina = false, regen = false;
     float runSpeed = 1.0f;
     int wanted = 0;
 };
@@ -200,10 +201,12 @@ void testWear(uint32_t id);  // lab: the menu's wear path
 bool currentOutfit(std::string* list, int* male);                    // worn item ids of the current story character
 void wearOutfit(int male, const std::string& list, const std::string& what);
 }
-// Entity creation: Kerosene's own path (finds the game's TLS slot itself), then ViceHook's spawn* as fallback.
+// Entity creation: the menu's own path (finds the game's TLS slot itself), then ViceHook's spawn* as fallback.
 namespace vspawn {
-bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string* why);
-bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why);
+// *issued (optional): whether the create native was called. Then the game may still create the entity even when
+// this returns false, so the caller must not create it a second way (issue #162: two vehicles).
+bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string* why, bool* issued = nullptr);
+bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why, bool* issued = nullptr);
 bool giveItem(const Ped& p, uint32_t item, int count, std::string* why);
 bool giveItemRaw(const Ped& p, uint32_t item, uint64_t c3, uint64_t c4, uint64_t c5, std::string* why);              // waits: worker fiber only
 int slot();

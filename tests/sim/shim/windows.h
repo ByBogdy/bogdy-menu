@@ -1,5 +1,5 @@
 #pragma once
-// Minimal Win32 shim so Kerosene's source compiles and runs on Linux for simulation.
+// Minimal Win32 shim so the menu's source compiles and runs on Linux for simulation.
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -58,6 +58,22 @@ extern double g_simTime;
 std::string simPath(const wchar_t* w);
 inline BOOL QueryPerformanceFrequency(LARGE_INTEGER* f){ f->QuadPart=1000000; return 1; }
 inline BOOL QueryPerformanceCounter(LARGE_INTEGER* c){ c->QuadPart=(long long)(g_simTime*1e6); return 1; }
+// The fake game has no overlay window: nothing to keep above.
+#define GW_HWNDPREV 3
+#define GW_OWNER 4
+#define HWND_TOPMOST ((HWND)-1)
+#define SWP_NOSIZE 0x0001
+#define SWP_NOMOVE 0x0002
+#define SWP_NOACTIVATE 0x0010
+#define SWP_NOOWNERZORDER 0x0200
+#define SWP_ASYNCWINDOWPOS 0x4000
+#ifndef VK_LMENU
+#define VK_LMENU 0xA4
+#define VK_RMENU 0xA5
+#endif
+inline HWND FindWindowW(const wchar_t*, const wchar_t*){ return nullptr; }
+inline HWND GetWindow(HWND, unsigned){ return nullptr; }
+inline BOOL SetWindowPos(HWND, HWND, int, int, int, int, unsigned){ return 1; }
 inline HWND GetForegroundWindow(){ return (HWND)1; }
 inline DWORD GetCurrentProcessId(){ return 42; }
 inline DWORD GetWindowThreadProcessId(HWND, DWORD* p){ if(p)*p=42; return 1; }

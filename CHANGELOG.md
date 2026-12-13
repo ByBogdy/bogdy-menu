@@ -1,10 +1,41 @@
 # Bogdy Menu changelog
 
-Bogdy Menu is a fork of [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT). Our versions are
-`BOGDY_MENU_VERSION_STRING` in `src/version.h`; the Kerosene release each one is based on is `KEROSENE_VERSION_STRING`.
-Kerosene's own changelog follows ours (game and place names neutralised in 0.1.1).
+Our versions are `BOGDY_MENU_VERSION_STRING` in `src/version.h`. Credits and licences: `NOTICE`.
 
-## Bogdy Menu 0.3.0 (2026-12-08) - based on Kerosene 0.8.1-alpha
+## Bogdy Menu 0.3.1 (2026-12-13)
+
+Changed (names)
+- Names: the source, data files, scripts, docs and CI name only Bogdy Menu; credits and licences live in `NOTICE`
+  (and `NOTICE-SOURCES.txt` for the pinned download locations). the shared header is now
+  `src/menu.h` and its macros are `MENU_*`, the banner credit reads "credits: NOTICE", and the start log no longer prints a
+  second version. `scripts/check-names.ps1` (run in CI) keeps it that way. No feature or behaviour change; the data
+  folder stays `BogdyMenu\`.
+- The package ships `NOTICE.txt` instead of `CREDITS.md`.
+
+Fixed
+- **F10 engine settings win**: while the VIctory-AMD F10 menu is open, Bogdy Menu closes, stops a hotkey
+  capture or text entry and releases its input hold, so the arrows and Enter go only to the engine menu.
+- **Alt+F4 closes the window again**: F4 (Ghost Observer) no longer reacts when Alt is held; releases are still
+  forwarded so no key stays stuck (unit tested).
+- **Hotkeys under VIctory-AMD**: automatic keys are now F2 menu, F3 clean recording, F4 Ghost Observer, F11 noclip.
+  F6 is left to the engine's cursor lock (and F5 to on-foot mode); both can no longer be bound.
+- The log records each menu open/close, to help with input reports.
+- **One press spawns one vehicle** (issue #162). ViceHook can report one physical press more than once: under
+  VIctory-AMD it reads the pad through both XInput and SDL 3, and keyboard auto-repeat also arrives as key-downs.
+  The menu counted every key-down as a new press. A press is now an up-to-down edge of the merged key state, with a
+  short debounce (src/input_core.h, unit tested). The spawner also no longer makes a second request when the game
+  already accepted the first one (the ViceHook fallback and the retry could each add a vehicle), and ignores a
+  repeat request for the same model within half a second.
+- **Pad navigation** (issue #165): the menu now reads the pad itself every frame (ViceHook's getPadState, else
+  XInput) and merges it with the keyboard handler, so the d-pad, A/B and RB + d-pad left work even when the pad
+  buttons don't reach the keyboard handler. No pad: it looks again once a second.
+
+New
+- **Fast Health Regeneration** (Player): health refills by itself 1.5 s after the last hit. Credit in
+  NOTICE (MIT).
+- **Grip** (Vehicle Options, 1x-5x, default 1x = off): a speed-dependent downforce for more grip in corners.
+  Credit in NOTICE (MIT).
+## Bogdy Menu 0.3.0 (2026-12-08)
 
 Fixed
 - **The menu loads again under VIctory-AMD V1.5** (Windows error 126): the engine loads `mods\` by full path in name
@@ -16,7 +47,7 @@ New
   `enabled=1` in `mods\BogdyMenu\startscreen.ini` and restart.
 - New logo embedded (notification icon, start screen).
 
-## Bogdy Menu 0.2.0 (2026-12-07) - based on Kerosene 0.8.1-alpha
+## Bogdy Menu 0.2.0 (2026-12-07)
 
 New
 - **Phone Remote** (VIctory-AMD only): scan a QR code and your phone's browser becomes a control page (god mode,
@@ -27,7 +58,7 @@ New
   optional outfit.
 - **Cinema Camera**: mark points with the freecam and fly smoothly through them. Needs the script camera.
 
-## Bogdy Menu 0.1.1 (2026-12-06) - based on Kerosene 0.8.1-alpha
+## Bogdy Menu 0.1.1 (2026-12-06)
 
 Changed
 - **Headings use the overlay font.** The image-letter page titles and their font images are gone (their image
@@ -37,19 +68,17 @@ Changed
   Bookmarks > Saved Locations) only shows up when you put your own `locations.txt` in the `BogdyMenu` folder
   (`id | x | y | z | region | district | category | flags | name | area`); everything else is unchanged.
 - **Neutral wording.** Menu texts, README, credits and install notes name "the supported title" instead of the
-  game; the trademark note is now generic. Attributions kept: Kerosene (MIT, ACDevkit), ViceHook (MIT), MinHook
-  (BSD-2), NativeDB from ScriptHook VI (CC BY 4.0), model name list (MIT).
+  game; the trademark note is now generic. Attributions kept in NOTICE.
 - Engine handshake exports (`bogdy_engine_menu_open`, `bogdy_menu_hold`) unchanged.
 
-## Bogdy Menu 0.1.0 (2026-12-06) - based on Kerosene 0.8.1-alpha
+## Bogdy Menu 0.1.0 (2026-12-06)
 
 Added
-- **Bogdy Menu name and credit**: banner wordmark "BOGDY / MENU", "based on Kerosene" under it on every theme, start
-  notification "Bogdy Menu v0.1.0 ready (based on Kerosene by ACDevkit)", About and Credits pages with every licence,
-  `CREDITS.md`. The kerosene.gg line and the Kerosene logo art are gone (`data\banner.png`, `art\`): we must not look
-  like the official Kerosene. Data folder `BogdyMenu\` and `BogdyMenu.asi`, so both menus can sit on one disk.
+- **Bogdy Menu name and credit**: banner wordmark "BOGDY / MENU", a credit line under it on every theme, start
+  notification "Bogdy Menu v0.1.0 ready", About and Credits pages with every licence. The previous site line and
+  logo art are gone (`data\banner.png`, `art\`). Data folder `BogdyMenu\` and `BogdyMenu.asi`.
 - **Bogdy Noir** (default) and **Bogdy Sunset** built-in themes: graphite + champagne gold like the VIctory-AMD F1
-  overlay, and the launcher's gold and sunset pink. Christmas (Limited) and the other Kerosene themes stay.
+  overlay, and the launcher's gold and sunset pink. Christmas (Limited) and the other themes stay.
 - **VIctory-AMD layer** (`victory-amd.exe` or `bogdy*.exe`, or `BOGDY_MENU_LAYER=bogdy`): automatic keys F2 menu, F6 clean recording,
   F4 Ghost Observer, F11 noclip; F1, F7, F8, F9 and F10 are reported as the engine's keys if you pick them.
 - **Engine handshake (optional)**: when the engine exports `bogdy_engine_menu_open`, the menu won't open over the
@@ -57,503 +86,12 @@ Added
   keyboard navigation keys it is using, so they don't reach the game. Without the exports nothing changes.
 - **Spanish / English** (Bogdy Menu > Language: Auto follows Windows or `BOGDY_MENU_LANG`, English, Espanol): row
   names, page titles, notifications, footer, main descriptions. Built from `tools/i18n_es.py`.
-- **Bogdy Menu page**: version, Kerosene base, engine and its version, language, key cheat-sheet, pad options,
+- **Bogdy Menu page**: version, engine and its version, language, key cheat-sheet, pad options,
   credits. **Favourites** (Tab pins / unpins any row) and **Search Every Menu**.
 - **Pad options**: left stick navigation with a deadzone (default off, 35 %), and an experimental d-pad release check
   for a menu that keeps scrolling by itself.
 - CI: build, layer check, Spanish strings check, the simulator, and the release zip
-  `BogdyMenu-<ver>-victory.zip` (+ `.sha256`) with the exact `ViceHook.dll` of the official Kerosene 0.8.1-alpha
-  release (zip SHA-256 pinned in `tools\fetch_vicehook.ps1`).
+  `BogdyMenu-<ver>-victory.zip` (+ `.sha256`) with an exact, SHA-256-pinned `ViceHook.dll`.
 
 Fixed
 - Simulator: copies the data subfolders, and picks Save Current Location by name.
-
-# Kerosene changelog (upstream)
-
-Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
-
-Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
-`src/version.h`; bump it and add an entry here for every build you hand out.
-
-## 0.8.1-alpha (2026-12-05)
-
-Added
-- **Runs under larp (listed as CNF on leaderboards).** larp is another Windows layer for the Xbox Series files. It
-  maps the game the same way VIctory does (as `larp-image-*`), but it has no mods folder, so it gets its own
-  download: **`Kerosene-0.8.1-alpha-larp.zip`**, the same build laid out like larp's folder, with a small loader,
-  `bin\xinput1_4.dll`. `larp.exe` loads that DLL at start, and Windows takes the copy in larp's `bin` folder first;
-  it passes every controller call on to Windows' own `xinput1_4.dll` unchanged and loads `ViceHook.dll` from
-  `mods` in larp's folder. Install: copy the zip's `bin` and `mods` folders into larp's folder (its `INSTALL.txt`).
-  The other download is now named for who it's for, `Kerosene-0.8.1-alpha-victory-darner.zip` (VIctory, foxhound,
-  darner; contents as before). Tested in game: the menu,
-  controller, noclip, Ghost Observer, the freecam, spawning and driving work.
-- **Also works on GIMZZY's larp build** (a fork of larp with its own fixes, mouse-and-keyboard play and a `play.cmd`
-  menu), with the same larp zip and nothing changed: it still runs `bin\larp.exe`, imports `xinput1_4.dll` and maps
-  the game as `larp-image-*`. Tested after release: menu, controller and keyboard. Copy only the zip's `bin` and
-  `mods`; another larp's `bin` copied over it replaces GIMZZY's own `larp.exe` and scripts.
-- **Automatic hotkeys for larp.** Kerosene knows larp by its program's name. larp uses F9 (its performance panel)
-  and F10 (its settings menu), so there the automatic keys are F7 menu, F8 clean recording, **F6** Ghost Observer and
-  F11 noclip, and F9 / F10 can't be picked as hotkeys. Menu Settings > Hotkeys > Emulator says "larp (CNF)".
-
-Fixed
-- **PlayStation and other pads that the game sees but XInput doesn't now work in the menu, noclip and the
-  freecam.** Under larp a DualSense drove the game but not Kerosene: larp reads controllers through SDL 3, and
-  ViceHook and Kerosene only read XInput. ViceHook now also reads the layer's SDL 3 gamepads, merges them with any
-  XInput pads (cross is A, circle B), keeps the d-pad, A and B from the game while the menu is open, and gives
-  plugins the merged pad (`getPadState`). Noclip and the freecam read sticks and triggers through it, falling back
-  to XInput under an older ViceHook, and now read all four XInput slots instead of only the first connected one.
-  Under VIctory and darner nothing changes for Xbox pads, DS4Windows or Steam Input.
-
-Changed
-- **ViceHook.dll in the zip is built from the `larp-support` branch** of
-  [ACDevkit/vicehook](https://github.com/ACDevkit/vicehook/tree/larp-support): upstream 0.3.2 (which merged the
-  darner support and finds the game by its PDB name), plus larp support, the SDL 3 pads and two precautions: its
-  overlay now draws in software instead of on the GPU (a hardware target read every repaint back from the GPU, 33 MB
-  a frame at 4K while a menu or the ESP is drawn), and it forgets SDL's gamepads once SDL shuts down on exit. It
-  reports 0.3.2 (the version is the upstream author's to set). Same exports as before plus `getPadState`, so older
-  plugins load unchanged.
-- **`release.bat` makes both zips** from one build, each with its own install guide (`release\INSTALL.txt`,
-  `release\INSTALL-larp.txt`). No `.sha256` files any more: it prints each zip's SHA-256, and GitHub lists it beside
-  every release file.
-- **Known larp issue (not Kerosene):** larp can stop with "GPU device removed" (exit 0x887A0005) after a while.
-  Its log shows its own GPU work failing, with nothing from ViceHook or Kerosene at that moment. The fix is the
-  NVIDIA driver setting 0x001abc0f (GIMZZY's `play.cmd` offers to set it; for plain larp, the CNF announcement has the
-  NVIDIA Profile Inspector steps); if larp's F9 panel shows video memory full, lower `stream_budget` in its
-  `options.ini`. Details in `research\larp\NOTES.md`.
-
-## 0.8.0-alpha (2026-12-05)
-
-Added
-- **Visuals: ESP, waypoint marker, crosshair, radar and info panel.** Main menu > Visuals. You choose what is drawn,
-  never everything at once:
-  - **Ped ESP:** pick the types (police & law, gangs, civilians & workers, animals, story characters, other peds,
-    your bodyguards), only hostile, include dead, include peds in vehicles, a max distance (10-500 m) and a max count
-    (the nearest 1-64). Per element: full or corner box, type and distance on one label, model name, health bar,
-    dotted tracer, head dot. Hostile peds (fighting you) switch to their own colour, and off-screen ones show as a
-    marker at the screen edge pointing toward them. Any ped the game says isn't human counts as an animal, so
-    pigeons and other birds missing from `peds.txt` follow the Animals switch.
-  - **Finding what's around you:** the game keeps only about 16 peds in your own nearby list, so the scan spreads
-    through the nearby lists of the live, human peds it finds (6 a scan, in turn), keeping everything that still
-    exists and is in range. The count and distance settings are what limit the ESP, up to what the game has loaded
-    (a few hundred metres). Visuals wait until you've been in control for 10 seconds after loading, respawning or
-    switching character before they scan or draw.
-  - **Vehicle ESP:** cars, bikes, aircraft, boats, emergency, trailers & trains, each on or off; max distance and
-    count; box (sized by the kind of vehicle and turned with it), name, distance, health bar, tracer.
-  - **Waypoint Marker:** your map waypoint in the world with its distance, and an edge marker when it's off screen.
-  - **Crosshair:** dot, cross, cross + dot, T-shape or square; size, thickness, gap, outline, colour; Only When
-    Aiming (EXP).
-  - **Radar:** a square radar in any corner, three sizes, 50-400 m range, turning with the camera or north up,
-    showing peds and vehicles (with the ESP filters and colours) and the waypoint.
-  - **Info Panel:** coordinates, heading with compass, speed (mph or km/h), game time, FPS, wanted level (EXP),
-    nearby counts; stacks with the radar when they share a corner.
-  - **Colours & Style:** a colour per ped type, hostile, vehicles, waypoint, crosshair and radar (theme accent plus
-    ten colours); text size, line thickness, opacity, outlines, fade with distance, tracer origin.
-  - **Recording & Capture:** **Hide From Capture (EXP)** asks Windows to leave ViceHook's overlay window out of
-    screen capture: you see the menu and visuals, while display capture, screen recordings, screenshots and screen
-    sharing don't (Windows 10 2004 or later; the row shows Hidden / Refused / Waiting). OBS Game Capture never
-    records Kerosene anyway, since ViceHook draws in its own window on top of the game. Visuals hide in Clean
-    Recording Mode like everything else, unless Show In Clean Mode is on.
-  Every setting is kept in `settings.ini` (`vis_*`). Turn Everything Off and Unload switch the visuals and Hide From
-  Capture off. Built on the engine layer (`src/visuals.cpp`, the third feature on it) from calls already proven in
-  game (screen projection, the nearby ped and vehicle scan, health, combat state, the waypoint and the rendered
-  camera). The engine gained `world::nearbyVehicles`, `world::pedsNear`, `world::vehiclesNear`,
-  `world::waypoint`, `world::clock`, `world::playerAiming`,
-  `entity::maxHealth`, `ped::isHuman` and a `screen` part (`project`, `cameraPosition`, `cameraYaw`).
-- **Speedometer.** Vehicle Options > Speedometer: your vehicle's speed on screen while you drive, in mph, km/h or
-  m/s, bottom right, bottom centre or top right, with the peak speed in the current vehicle (Reset Peak Speed starts
-  it again, for testing top speed changes). It shows the game's own speed, lightly smoothed. Speed Check sets it
-  beside the speed measured from how far the vehicle moved, and ViceHook.log gets one averaged comparison per vehicle
-  ("speedometer check"). If the game's speed ever reads 0 while you're moving, it switches to the measured speed.
-  Hidden in clean recording mode. Built on the engine layer (`src/speedometer.cpp`), the second feature after
-  Bodyguards.
-- **Noclip.** Player > Noclip (hotkey F11, changeable in Menu Settings > Hotkeys): fly through walls, ground and
-  everything else, FiveM-style. Unlike the freecam it really moves you: the camera follows as normal, you turn
-  see-through, and switching it off releases you right where you are. In a vehicle the vehicle comes with you and
-  turns see-through too. WASD moves where the camera looks, Space/E up, Ctrl/Q down, Shift fast, Alt slow; pad left
-  stick and triggers. Noclip Speed and Noclip Transparency are remembered in `settings.ini`. You stay invincible until
-  you land after switching it off, so a high exit can't kill you. Teleports and bookmarks work while flying. Turning
-  the freecam or Ghost Observer on switches noclip off, and a hot reload during noclip gives back collision and
-  movement (`src/noclip.cpp`).
-- **Locations: teleport to named places.** Main menu > Locations (also on Teleport & Bookmarks): search by
-  name, street or area; Nearest to You (the 40 closest, with distances); Recent; By Region (the city and the beach
-  by district, every town, the counties, the keys and islands); By Category (hotels, food & drink, shops, gas
-  stations, transport, emergency & government, entertainment, nature & landmarks, homes, industrial, services);
-  and Interiors (192 buildings with an interior). You're dropped onto the ground once it has loaded, like the
-  waypoint teleport, and Undo Last Teleport takes you back. Positions came from a community map dataset (no longer shipped since Bogdy Menu 0.1.1)
-  and are community-placed, so they're approximate: if you land off, go to
-  the right spot and use **Fix Last Location**. That saves the exact spot with its height (`locations_fixes.txt`)
-  and recalibrates every other place (one fix shifts the whole map, two or more far apart also correct scale and
-  rotation). Places the mappers mark as unconfirmed, closed or demolished say so. `locations.txt` is plain text:
-  add your own places in the same format. 36 names from the list have no map position yet and aren't included.
-- **Custom themes, the start of Kerosene's UGC.** Drop a `.ini` file in `Kerosene\themes` and it shows up in Menu
-  Settings > Accent Color under the built-in themes; it's found as soon as you open the menu (or Reload Themes). One
-  file controls every colour of the menu (banner, bars, panel, rows, text, toggles, badges, selection), its sizes
-  (banner, bars, rows, text, rows visible), PNG images (logo, banner, background, selected row, description,
-  footer), a frame and glow around the whole menu, and on/off switches (snow, lights, candy cane, stripes, site and
-  version text, page-title images). Start from a built-in theme with `base =`, set only what you want to change.
-  Saving the file applies it in game within a second. Custom themes are remembered by file name. `themes\README.txt`
-  lists every key; `themes\midnight_gold.ini` is a working example.
-- **Cash display (read only, EXP).** Player > Cash shows your story character's wallet, the cash on the HUD, read
-  from the game's inventory twice a second ("n/a" while it can't be read). Read only: nothing a plugin can call
-  writes the wallet (see Unlimited cash below). Needs Experimental Options on.
-- Menu Settings > Hotkeys now lists four hotkeys (Menu, Clean Recording Mode, Ghost Observer, Noclip). The new one
-  defaults to F11 under both VIctory and darner (`noclip_key` in `settings.ini`); Turn Everything Off and Unload
-  also switch noclip off. Reload Themes sits under Accent Color.
-- Lab (developers only): `native ID veh` pushes your vehicle as the first argument, like `me` does for your ped.
-- Lab (developers only), for the cash research: `tree ITEM [SLOT] [OUT]` writes to a named file, `wallet` reads the
-  story wallet (its GUID and balance, the same reader as Player > Cash), and `money [N]` reads or sets the ped's
-  carried-cash field. `tools\re\invdiff.py` compares two `tree` snapshots (what was added, removed or changed).
-- Lab (developers only), for the map research: `fow HASH [R] [STEP]` sends fog reveals over a square around you on
-  one fog map, `fowreset HASH` resets that map (see Reveal Map below).
-
-Removed
-- **The lab's memory-scan commands are gone.** `walletfind`, `walletfind2`, `walletset`, `walletset2` and `statscan`
-  froze or crashed the game every time. Their code is kept, not built, in `research\cash\lab_memscan_archive.cpp.txt`
-  so the approach and offsets aren't lost.
-
-Fixed
-- **Black screen and crashes on load with visuals on.** `GET_CLOSEST_VEHICLE` faults (0xC0000005) while the world
-  is still loading, and the game stayed on a black screen after the loading screen. The nearby ped and vehicle scans
-  fell back to the `GET_CLOSEST_*` calls whenever the game's own list was empty (as it is during loading), and the
-  first visuals build also probed with them. Now nothing calls them unless the game's list can't be read at all
-  (this also covers World's Freeze Traffic and the NPC Inspector), and visuals wait 10 seconds after loading.
-- **The simulator builds again** (`tests/sim/run_sim.sh`): the heading-letters loader opened its file with an
-  MSVC-only wide-path stream (now `util::readLines`, same behaviour in game), and the shim was missing `MoveFileW`.
-  13 of its 82 checks fail (bookmarks, waypoint, Mission, Menu Settings navigation); they fail the same way without
-  this release's new rows and are still to be looked at.
-- **Noclip now moves from the menu toggle too.** Movement was only read while the menu was closed, so switching noclip
-  on in Player and then flying with the menu still open did nothing; the F11 hotkey worked. Input is now read
-  whenever you aren't typing into a text box. Movement itself now goes through the game's normal set-position call,
-  which is what lets you actually move (the earlier no-offset call left you stuck, just see-through).
-
-Changed
-- **ViceHook.dll in the zip is the current `darner-support` build** (commit `d5786dc` of
-  [ACDevkit/vicehook](https://github.com/ACDevkit/vicehook), the branch behind upstream pull request #3). After the
-  upstream review it keeps programs with more than 64 imports when it looks for the game's TLS slot, and it reports
-  version 0.3.0 again (the 0.3.1 bump was dropped), so the docs and the website say 0.3.0 now. Same 22 exports;
-  nothing in Kerosene changes.
-- **Top Speed Boost and Max Performance are confirmed in game** and no longer experimental: the EXP badge is gone,
-  and turning Experimental Options off no longer stops Top Speed Boost being applied when you get into a vehicle.
-  Checked with the new speedometer's peak speed.
-- **Custom paint, liveries and part upgrades stay N/A, now with the reason.** Traced and tested in game
-  (the mod shop under VIctory and darner): the game has no classic colour setter. Paint and parts are
-  item-database items that the shop's own script fits, and a slot / fit / remove call from a plugin runs without a
-  fault but does nothing outside the shop; the paint call takes a data block whose contents aren't known. Wardrobe
-  clothing has the same limit (the game applies it through the closet / shop sequence). The Vehicle Options rows
-  say this. They're blocked until the shop's script can be driven or those natives get names and signatures.
-- **Unlimited cash stays N/A, with what was found.** The balance is easy to read and impossible to set from a plugin.
-  The story wallet is inventory item `7C407083` (slot `F8248DC6`) in the active character's tree; its quantity is
-  the cash (2,959 on screen = 2,959 in the item), and `INVENTORY_GET_INVENTORY_ITEM` reads it. The ped's own money
-  field (`SET_PED_MONEY`) is a separate 16-bit carried-cash value that never reaches the wallet (999999 reads back
-  as 16959). Shop purchases debit the wallet and add the item through the game's own transaction natives
-  (opaque handles and data blocks), not through any named inventory write, so there is no call to copy. The stat
-  natives (`STAT_ID_*`) don't take a plain name hash: the probe faulted and froze the game, so `statscan` was removed.
-  Searching the game's memory for the record found only the probe's own stack copy, and the wider search froze
-  and then crashed the game, so that route is dropped. A register-robbery trace found the loot amounts (the game passes 450, 300, 110 and 15 to one native, which add up to the
-  875 you were paid), but replaying those calls from a plugin paid nothing extra, and a second trace found no call that
-  carries the payout.
-  Details in `research\cash\NOTES.md`. The read-only balance is in this build (Player > Cash).
-- **Reveal Map is N/A, with what was tried.** World > Reveal Map says why. In this game the fog-of-war reveal native
-  (`SET_MINIMAP_FOW_REVEAL_COORDINATE`) takes a fog-map hash as well as the point, and none tried (0, `world`,
-  the map name, `MAP_WORLD`, in several fogged places) cleared any of the pause map's fog. A 30-second count of every
-  native the game's scripts call in free roam found no fog native at all, so the game clears the fog itself and its
-  scripts can't tell us the hash. Details and next steps in `research\map\NOTES.md`.
-- **Ped relationships and wanted tuning were looked at and aren't in 0.8.** Their natives are in the table but none
-  is verified in this game, and the same free-roam count showed the game's scripts never call them, while they call the
-  law-incident natives (`IS_LAW_INCIDENT_ACTIVE`, `IS_INCIDENT_VALID`, `_GET_CRIME_DISPATCH_TYPE_FOR_PLAYER`) dozens
-  of times a second. Nothing was built; the first tests to run are in `research\relationships\NOTES.md`.
-
-## 0.7.0-alpha (2026-12-04)
-
-The first public alpha. Plays exactly like 0.6.8, which was checked in game under VIctory and darner.
-
-Added
-- **One zip to install.** `Kerosene-0.7.0-alpha.zip` from GitHub Releases: copy what's in its `mods` folder into
-  your emulator's mods folder. It includes ViceHook 0.3.1 (darner support), so there's nothing else to get.
-  `INSTALL.txt` in the zip walks through it for VIctory, foxhound and darner.
-- **One-click build.** The ViceHook SDK now ships in `sdk\vicehook`, and `build.bat` finds Visual Studio by
-  itself (2022 or newer, or the Build Tools): double-click it and you get `build\Kerosene.asi`. `release.bat`
-  builds and packs the release zip.
-
-Changed
-- README: install for every emulator, building, and what's known not to work yet.
-- Lab (developers only): `tree ITEM [SLOT]`, and `put` takes an equip reason, for the wardrobe research.
-  The menu's own wardrobe calls are unchanged.
-- The data scripts in `tools\re` take their input and output paths instead of fixed ones.
-
-## 0.6.8-alpha (2026-12-03)
-
-Added
-- **Runs on darner too.** Kerosene works under darner as well as VIctory/foxhound, through ViceHook 0.3.1
-  (built from `vicehook-main`): it now finds the game under darner and finds the game's script slot itself
-  instead of assuming VIctory's. Install for darner: copy `install\darner-mods` into `%LOCALAPPDATA%\darner\mods`.
-- **kerosene.gg** in the menu header, bottom left: two-tone with a soft glow, on every theme.
-- **Hotkeys you can change.** Menu Settings > Hotkeys: press a row, then the new key (Esc cancels). Also in
-  `settings.ini` as `menu_key`, `clean_key` and `ghost_key` (a key name, or `auto`). Automatic keys are F7 / F8 / F9
-  under VIctory and F6 / F10 / F9 under darner, whose own F7 and F8 flush video memory (a stutter). Two hotkeys
-  can't share a key, and a key darner uses is flagged when you pick it. The footer, the start message and the
-  freecam bar show the keys in use.
-
-Removed
-- The "Holiday Edition" label in the header. The Christmas theme keeps its snow, lights and colours.
-
-## 0.6.7-alpha (2026-12-03)
-
-Changed
-- **Ready for game and hook updates.** Kerosene now has an engine layer between its features and ViceHook.
-  Features ask for things in plain terms (fight this ped, follow me), and one file turns that into ViceHook calls.
-  Numbers that belong to one game build (combat settings, health rules) live in a per-build table that is picked
-  when the game starts. A game update means a new table; a new hook means rewriting one file. Bodyguards is the
-  first feature on it, and plays exactly as in 0.6.6. The rest move over one at a time (`src/ENGINE.md`).
-- `bg state` now shows the game build and whether Kerosene has a table for it.
-
-## 0.6.6-alpha (2026-12-03)
-
-Fixed
-- **Bodyguards running from a fight.** The cause was found in the game's own data: the security outfits use the game's
-  "guard" combat profile, which gives up and flees once it's outnumbered and has a 30% chance to run as the last one
-  standing. The settings meant to turn that off were the previous title's numbers, which point at unrelated settings in this game.
-  The squad now gets this game's real ones: never flee, always fight, no cover, no charging or chasing, no backing
-  away, no flinching from hits. They stand by you and shoot back, whatever arrives.
-- **No more freezing or popping.** The 0.6.5 hold (pinning them in place every frame) and the mid-fight pull-back
-  are gone. If you move off during a fight, a guard runs back to its spot beside you and starts shooting again.
-  Keep Up still brings a guard back after you teleport, but only once the shooting is over.
-
-## 0.6.5-alpha (2026-12-03)
-
-Fixed
-- **Bodyguards bolting when more cops arrive.** The combat task runs once it decides the squad is outnumbered, and putting them back on a timer turned that into a loop. During a fight they are now held in place every frame and keep shooting. They are not pulled back again until the fight is over.
-
-## 0.6.4-alpha (2026-12-03)
-
-Fixed
-- **Bodyguards running off and popping back.** Under fire they were yanked to the slot every couple of seconds, which looked like they were respawning. They now stay and shoot. Invincible guards no longer flinch or ragdoll from the rounds. The squad splits across everyone shooting you, including people farther out, and does not chase them down the street.
-
-## 0.6.3-alpha (2026-12-03)
-
-Changed
-- **Bodyguards stay in formation.** They follow their slot and get put back beside you if they pass 8 m. They shoot anyone on you, but they don't chase, take cover, or flank off down the street. A direct Attack order can take them out to 25 m.
-
-Fixed
-- **Twitching in place during a big fight.** Under heavy fire the game leaves them flagged as fleeing, and the squad was clearing and re-giving their task several times a second. They now keep one task until it actually stops.
-
-## 0.6.2-alpha (2026-12-03)
-
-Added
-- **Ped Spawner**, the first item on the Peds page. Every ped in the list, in the same categories as the model changer (story characters, police, gangs, animals, and the rest), plus search and spawn-by-name. The ped appears on the ground in front of you and stays until you delete it. Despawn Previous, Delete Last Spawned and Delete All Spawned clean up the ones this spawner made.
-
-Changed
-- **Ped & Clothing is now Peds.** Clothing lives in Wardrobe. This page is the spawner, the model changer and the story characters.
-
-## 0.6.1-alpha (2026-12-03)
-
-Changed
-- **Bodyguards stay with you.** They follow in formation until someone shoots or fights you or them. Then the whole squad takes every attacker, and they fall back in when it's over. They no longer run from gunfire, and a downed ped no longer keeps them locked in the fight.
-
-## 0.6.0-alpha (2026-12-03)
-
-Added
-- **Bodyguards** (main menu, after NPC Inspector). Hire up to 7 guards from 10 types (Private Security, SWAT, Elite Coast Guard, Penthouse Security, Bouncers, Guardia, Hitman, and others), pick their weapons and toughness (Normal, Tough, Tank, Invincible), spawn a squad or one at a time, or recruit the ped you aimed at.
-  - They walk in formation behind you, defend you from anyone fighting you (spread across the attackers rather than all on one), and back up your shots.
-  - They ride in your vehicle (truck beds and outside seats included) and get out when you do.
-  - Guards left far behind (a teleport, a long sprint) catch up once you're on the ground.
-  - They survive a plugin reload.
-  - Orders: Attack Aimed Target, Follow Me, Hold Position (experimental), Bring Guards to Me, Dismiss All. Each guard's health and distance shows on the page.
-  - The game sometimes takes away the player's group (seen after a police chase); guards then follow you on their own until it's back.
-- **Undo Last Teleport** (Teleport, right under Teleport to Waypoint). Puts you back where you stood before your last teleport, held in place until the ground loads. It remembers 10 teleports: waypoint, bookmarks, map spots, the teleport gun, Go to Ped and Move Player to Camera. The row shows how far back that is.
-
-Changed
-- **Aimed-ped actions remember your aim.** The menu takes over the controls while it's open, so Select Aimed Ped, Recruit Aimed Ped and Attack Aimed Target use the last ped you aimed at in the past 20 seconds.
-
-## 0.5.1-alpha (2026-12-03)
-
-Removed
-- **Ped & Clothing > Clothing & Hair.** It only cycled numbered ped models and didn't change clothes. Jason and Lucia's clothing, hair and cosmetics stay in Wardrobe. Swapping another ped's outfit variant stays on NPC Inspector > Next / Previous Outfit.
-
-## 0.5.0-alpha (2026-12-02)
-
-Changed
-- **Renamed to Kerosene.** The plugin is now `Kerosene.asi`, its data folder `mods\Kerosene\`, log lines start with `[Kerosene]`, and the menu, notifications, docs and website say Kerosene. On its first load Kerosene renames an existing `mods\ViceVI\` folder to `mods\Kerosene\`, so settings, bookmarks and outfits carry over; delete the old `ViceVI.asi` so the two don't both load.
-- **New banner.** The menu header shows the Kerosene wordmark (`Kerosene\banner.png`); its proportions are read from the file. The drawn fallback says KEROSENE. The website uses the new banner and the Kerosene "K" as its icon. Source art is in `art\`.
-
-## 0.4.2-alpha (2026-12-02)
-
-Added
-- **Christmas (Limited) theme**, the default for the holidays: candy red and pine green accents, a red-to-pine banner with falling snow and a snow cap, a gold "HOLIDAY EDITION" tag, a candy-cane stripe on the title bar, and a string of C9-style bulbs around the whole menu: glass bulbs on green sockets pointing outward, a twisted cord drooping between them, a soft glow per bulb, and a few bulbs fading out and back on their own timers. The light sprites ship in `ViceVI\xmas\` (made by `tools\make_xmas_sprites.py`); without them the menu just skips the lights. Existing installs switch to it once; picking another theme in Menu Settings > Accent Color sticks. All earlier themes are unchanged.
-
-- **Image-letter headings.** Page titles drawn from per-letter images with a black outline and drop shadow (removed in Bogdy Menu 0.1.1).
-
-Known issues
-- **Wardrobe changes don't show.** The 0.4.1 rebuild doesn't apply the inventory: the respawn restores the character's saved look and puts them at their current spawn point (a teleport). The game applies clothing through its closet and shop animation sequence, which a plugin can't drive yet.
-
-## 0.4.1-alpha (2026-12-02)
-
-Fixed
-- **Wardrobe equip and remove.** Choosing a piece only flipped the inventory "worn" flag, so the character's look never changed, and anything not already owned was refused. Putting a piece on now adds it when the game accepts the item, takes the previous piece in that category off, clears a mission outfit that was covering the wardrobe (the prison jumpsuit and similar; the first one is kept), and respawns that story character in place so the clothes are actually built. Taking a piece off, Take Off Everything, and saved outfits use the same rebuild. Restore Story Outfit puts the mission outfit back.
-
-## 0.4.0-alpha (2026-12-02)
-
-Added
-- **Weapons menu.** Every weapon in the game by its in-game name (113 real weapons out of 289 entries in the
-  game's weapon text table), sorted into Pistols, Revolvers, SMGs, Assault Rifles, Rifles, Machine Guns,
-  Shotguns, Sniper Rifles, Heavy & Launchers, Throwables, Melee and Tools & Other. You can give one weapon, a whole
-  category or everything. Weapons go into the story character's real inventory through
-  VI_GIVE_ITEM_TO_PED_ASYNC, with full ammo, and the one you pick is equipped. Checked in the game: Klose K17,
-  Kozlov KZ-59 and Arras Bullhead added to Jason.
-  Ammo: Refill All, Infinite Ammo (keeps the weapon in your hands full), No Reload, Remove All Ammo.
-  Bullets & Gun Modes: Explosive rounds (explosion type 0-80, size, sound), Incendiary, Teleport Gun, Delete
-  Gun, Force Gun and One-Hit Kills. Effects land where the crosshair ray hits (checked: an explosion at the aim
-  point). Explosive and incendiary rounds don't go off within 3 m of you.
-  Also: Drop Current Weapon, and a readout of the weapon in your hands.
-- **Wardrobe (Jason & Lucia).** Clothing, hair and cosmetics through the game's own wardrobe. Story characters
-  keep their clothes as inventory items: character, then wardrobe (item 0x350BCC77), then each owned item in its
-  category slot, with a "worn" flag. Vice VI reads that tree, so it knows exactly what the character is wearing
-  (Wearing Now, with real names such as "Hinterland Logo T-Shirt (Faded Black)", "Shaggy Side Fringe" and
-  "Ankle Cushion Logger Boots (Tan Suede)"). You can switch between owned items in 43 categories: 32 clothing
-  categories (tops, shirts, hoodies, jackets, pants, shorts, skirts, dresses, shoes, socks, hats, helmets, masks,
-  glasses, headphones, necklaces, watches, bracelets, rings, gloves, bags, body armor, outfits & uniforms...) and
-  11 hair & body ones (hairstyles, hair colour, facial hair, brow colour, eyebrows, makeup, nails, tattoos,
-  piercings, grills, chest hair). Taking items off works too. Outfits: save up to 5 per character, change back,
-  or return to the original outfit (recorded the first time you open the Wardrobe). The full catalog (6,311
-  items, with names and colours from the game's item database and English text tables) can be browsed with the
-  "Wardrobe Items Only" toggle off. Search works in every category.
-  Checked in the game at the inventory level: putting on and taking off change the worn flags (a top swaps the
-  previous top out). **Not confirmed on screen yet:** in a test with Lucia in her prison jumpsuit, putting on
-  owned outfit items set the worn flags but her look didn't change, so the game may apply wardrobe changes only
-  at certain points (a character switch, a reload) or a story outfit may override them. Items the character
-  doesn't own yet can't be added in this build: the item-giving native only knows weapons and tools, so those
-  items stay listed but marked.
-- **Animations.** 1,424 scenario animations from the game's scenario data, labelled from the clip dictionaries
-  they play and grouped: Stand, Sit, Lean, Lying Down, Dance, Smoke & Drink, Phone & Camera, Workout, Work &
-  Chores, Jason, Lucia, Buddies, Kneel & Squat, Cower, Props & Items, Vehicles, Swim and Animals. Play them on
-  you, the nearest ped or everyone nearby, in place or anchored at your position, with or without the intro.
-  Also Stop, Replay Last, Random and Search. Checked in the game: your ped plays the scenario
-  (IS_PED_USING_ANY_SCENARIO true).
-
-Changed
-- Ped & Clothing > Clothing & Hair: the four "N/A" component sliders are gone; it now points to the Wardrobe for
-  Jason and Lucia (other peds keep outfit variants).
-
-Research notes
-- Item catalog: pack/story000/story000.rpf/data/itemdatabase/catalog_sp.rpf/catalog_sp.zmt (PSIN). 27,114 items;
-  clothing category 0xC2286F01, cosmetics 0xB9B40A57. Display names come from the localisation map (label types
-  0x00DCA6E6 name, 0x73186832 colour/variant, 0x1E32A1BB short name) into text tables 464d680849abc702 and
-  afc6c2d1dc907fec. Gender tags: 0xBA83522E men's, 0x207EC4AF women's.
-- Inventory natives (checked): _INVENTORY_GET_INVENTORY_ID_FROM_PED, INVENTORY_GET_GUID_FROM_ITEMID (a null parent
-  searches below the root), INVENTORY_GET_INVENTORY_ITEM (record: +0 GUID, +0x10 item, +0x14 parent GUID, +0x24
-  slot, +0x28 worn, +0x38 child count), _INVENTORY_GET_INVENTORY_ITEM_CHILD, _INVENTORY_EQUIP_ITEM_WITH_GUID
-  (asynchronous: returns a request id, and the worn flags update a few frames later). GUIDs are 16 bytes.
-- VI_GIVE_ITEM_TO_PED_ASYNC finishes immediately for clothing: the item lookup at game+0x81790 only covers
-  weapon and tool items.
-- Scenario data: data/scenario/info/*.zmt (name hash at +8 of struct 0x4D378A77) and conditionalanims/*.zmt; clip
-  dictionary names resolve from the public name list. PLAY_ENTITY_SCRIPTED_ANIM takes a reflection-driven script
-  object (fields looked up by name hash), so single clips can't be played yet.
-
-## 0.3.1-alpha (2026-12-02)
-
-Checked in the running game with screenshots of the game window (developer lab, below).
-
-Fixed
-- **Model changer: "Jason goes invisible and nothing spawns".** Peds made by the game's async create come out
-  invisible (IS_ENTITY_VISIBLE false until a script shows them). The changer moved your control and the camera
-  into an invisible ped and hid Jason, so it looked like you vanished. Every ped Vice VI creates is now shown
-  (model changer, NPC spawns, clones, outfit swaps), and the changer re-shows the new ped for 2 s in case the game
-  hides it again. Seen on screen: Chester, a cop, Cs Mandy and others visible and walkable, phone camera working.
-- **Model changer is now classic-style end to end:** the new ped is created just above you and put exactly where
-  you were (same heading, same vehicle seat if you were driving or riding), at full health. Choosing your own
-  story character's model just restores it. Your hidden story character follows you (25 m below, frozen, no
-  collision) so the story system never parks it and Restore is instant; if the game drops it anyway, Restore
-  gets it back from its persistent-character record (Jason 0x072B3FF4 / Lucia 0xD058819F, saved in state.ini).
-  If the borrowed ped dies you're switched back to your story character after 2.5 s instead of soft-locking the
-  death flow.
-- **Run Speed did nothing.** SET_PED_MOVE_RATE_OVERRIDE drops any value above 1.15 (handler at game+0x4BE35C0),
-  and the slider sent 1.1-3.0. On-foot speed in this game comes from the animation: SET_ENTITY_VELOCITY is
-  overwritten the next frame and warping the ped every frame stops it. Run Speed now sets the rate up to 1.15 and
-  adds a small, speed-limited forward push while you walk, run or sprint on the ground. Measured: sprint peak
-  6.8-7.1 m/s -> 8.0-8.4 m/s at 1.5x. The slider is 1.00-1.50x (older saved values are clamped).
-
-Research notes
-- SET_PLAYER_MODEL (0x895CEAF912BFC7FF) takes the full 64-bit model key in cell 1 and only queues a request
-  (16-entry ring at game+0x6D31698); nothing applies it in free roam.
-- 0xA0A1CFBB9A79C349 is the async story-character switch (persistent-character hash, task token), not a model change.
-- CHANGE_PLAYER_PED (0x0AB768C90340657C) also switches to Lucia (VI_GET_SECONDARY_PLAYER_PED) with the camera; the
-  story system then parks the inactive protagonist at (4000, 4000, 2500).
-
-Added
-- Developer lab (src/lab.cpp): write commands to `mods\ViceVI\lab.run` (state, shot, create, become, restore,
-  run, tp...) and they run in the game; results in ViceHook.log, screenshots in `ViceVI\lab\`. Inert unless that
-  file changes. In-game self test also checks that created peds and the new player ped are visible and that the
-  camera follows.
-
-## 0.3.0-alpha (2026-12-02)
-
-Everything below was checked in the running game (in-game self test: 24 of 25 PASS; the miss is the
-camera facing away during one projection check).
-
-Fixed
-- **Vehicle and ped spawning** ("no vehicle task type in this script program"). ViceHook finds the
-  calling script program through the game's TLS slot 16; on this VIctory build the game's slot is 33, so
-  ViceHook saw no program at all. Vice VI now finds the slot itself (the block whose script context and vtable
-  lie in the game image and whose program has type ranges) and runs ViceHook's own creation sequence through
-  it (src/spawn.cpp). ViceHook's spawn* stays as the fallback.
-- **Model changer.** SET_PLAYER_MODEL is inert in this build. The native next to it in the code layout is
-  CHANGE_PLAYER_PED (0x0AB768C90340657C): Vice VI creates a ped with the chosen model where you stand and
-  moves your control into it. Your story character is hidden and kept, never deleted; "Restore Original
-  Character" brings it back where you are. Its reference is saved in state.ini across reloads.
-- **NPC scan.** GET_PED_NEARBY_PEDS / _VEHICLES write a pointer to the game's own array (references from
-  qword 5, count at qword 2); the scan now reads it (was: ring sampling, at most 9 peds).
-- **Clone and outfit swap** work (they used the broken ViceHook spawn).
-- Outfit cycling also walks the character family (a_m_m_aa_bigshot_*) when there are no numbered siblings.
-
-Changed
-- EXP badges removed from what the game confirmed: vehicle delete / despawn previous, NPC scan, delete,
-  flee, attack, hands up, outfits, freeze traffic & peds, riot, model changer.
-- In-game self test: put an empty `selftest.run` in mods\\ViceVI; results go to ViceHook.log.
-
-## 0.2.1-alpha (2026-12-02)
-
-Fixed
-- Vehicle spawning: the model is now requested and loaded (up to 5 s) before spawnVehicle, as ViceHook's own
-  spawn test does; the SDK call doesn't stream the model itself. Spawns 5 m ahead (never inside the player),
-  retries once, and logs every step ("spawn ..." and ViceHook's "spawnVehicle: ..." lines in ViceHook.log).
-- A failed IS_MODEL_A_VEHICLE no longer blocks the attempt when the model is otherwise valid.
-- NPC clone / outfit swap load the ped model before spawnPed.
-
-Added
-- Spawn by Model Name keeps exactly what you typed and accepts 64-bit keys (0x...).
-- Vehicle Spawner > Add Current Vehicle to List: saves the exact key of the vehicle you're in to vehicles.txt.
-
-## 0.2.0-alpha (2026-12-02)
-
-First feature build, renamed from CustomMenu to **Vice VI** (`ViceVI.asi`, data in `mods\ViceVI\`).
-
-Fixed
-- **Input stopped working once the menu opened (0.1.0).** ViceHook's `blockGameInput` makes `GetAsyncKeyState`
-  report nothing for every caller except ViceHook, plugins included. All input now comes through ViceHook's
-  keyboard handler, which keeps working while the game's input is blocked.
-- Text was drawn ~1.5 px low: centring now uses Segoe UI's real metrics (ViceHook's overlay font).
-- Pad open/close moved to **RB + d-pad left** (ViceMenu already uses RB + d-pad right).
-
-Added
-- Vehicle spawner: all 327 vehicle models in 16 categories, spawn inside, despawn previous, search, spawn by
-  model name. Keys are computed from model names (MurmurHash3, matches all 327 keys of the game's table).
-- Vehicle options: instant repair, auto repair, indestructible, engine power x1-x50, top speed boost (EXP),
-  max performance (EXP), boost / stop / flip, delete. RGB paint and part upgrades listed as N/A (no natives).
-- Ped & Clothing: model changer over 2,319 ped names (each checked in game, rejected ones hidden), story
-  characters (spawn / become), outfit-variant switching. Component sliders listed as N/A (no natives).
-- NPC Inspector: scan, next / previous / aimed selection, on-screen 3D marker, freeze, clone, delete, bring,
-  weapon sets, flee, attack, hands up, cower, jump, wander, stand still, scenarios, outfit swap.
-- World: freeze traffic & peds, riot mode, clear area, densities, peds flee, no police, gravity.
-- Time & Weather: slow-motion presets + fine speed, time-of-day scrubber, 11 weathers, keep weather, rain.
-- Creator & Freecam: Ghost Observer (F9), detached freecam (script camera checked in game, no-clip
-  fallback), flight speed, FOV, move player to camera.
-- Bookmarks: named X/Y/Z spots in `bookmarks.txt`, rename, overwrite, delete, waypoint, go to coordinates.
-- Mission: force mission fail (two presses).
-- Clean recording mode (F8), experimental-feature lock, persistent settings, diagnostics page, version in
-  the header, background job fiber (menu keeps drawing while a spawn waits).
-- `tools/extract_models.py`: rebuild the model lists with exact categories from your own .rpf files.
-- `tests/sim`: runs the plugin source against a simulated game (72 checks).
-
-## 0.1.0 (2026-12-02)
-
-CustomMenu: UI framework only (themed menu, submenus, scrolling, four control types, placeholder sections).

@@ -1,5 +1,5 @@
-// Kerosene - Menu settings, diagnostics, about. Settings live in Kerosene\settings.ini.
-#include "kerosene.h"
+// Bogdy Menu - Menu settings, diagnostics, about. Settings live in Bogdy Menu\settings.ini.
+#include "menu.h"
 
 extern bool g_unloaded;  // main.cpp
 
@@ -92,7 +92,7 @@ void save() {
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     ini.save(path(), "# Bogdy Menu settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
-                     "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9; F6/F10/F9 under darner; F7/F8/F6 under larp; F2/F6/F4 under VIctory-AMD)\n");
+                     "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9; F6/F10/F9 under emulator A; F7/F8/F6 under emulator B; F2/F3/F4 under VIctory-AMD)\n");
 }
 
 int buildMenu() {
@@ -204,8 +204,8 @@ int buildMenu() {
                     return ui::settings.keys[int(h)] ? name : name + " (auto)";
                 });
         }
-        m.action("Reset Hotkeys", "Back to automatic: F2 / F6 / F4 / F11 under VIctory-AMD (it uses F1 and F7-F10), F7 / F8 / F9 / F11 under VIctory, F6 / F10 / F9 / F11 under darner (it uses F7 and F8), "
-                 "F7 / F8 / F6 / F11 under larp (it uses F9 and F10).", [] {
+        m.action("Reset Hotkeys", "Back to automatic: F2 / F3 / F4 / F11 under VIctory-AMD (it uses F5-F10), F7 / F8 / F9 / F11 under VIctory, F6 / F10 / F9 / F11 under emulator A (it uses F7 and F8), "
+                 "F7 / F8 / F6 / F11 under emulator B (it uses F9 and F10).", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
                 util::notify("Hotkeys reset: %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),
@@ -215,17 +215,17 @@ int buildMenu() {
             })
             .info("Pad", "On a pad the menu opens with RB + d-pad left (R1 + left on PlayStation). Not changeable.",
                   [] { return std::string("RB + Left"); })
-            .info("Emulator", "The automatic keys depend on it: VIctory-AMD uses F1 and F7-F10, darner F1-F3, F7 and F8, larp F9 and F10.",
+            .info("Emulator", "The automatic keys depend on it: VIctory-AMD uses F5-F10, emulator A F1-F3, F7 and F8, emulator B F9 and F10.",
                   [] { return std::string(ui::layerName()); });
     };
 
     ui::get(diag).rebuild = [](ui::Menu& m) {
-        m.info("Bogdy Menu", "Plugin version (based on Kerosene " KEROSENE_VERSION_STRING ").", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
-            .info("Game Build", "Bogdy Menu (Kerosene " KEROSENE_VERSION_STRING ") was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
+        m.info("Bogdy Menu", "Plugin version.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+            .info("Game Build", "Bogdy Menu was built and checked against " MENU_GAME_BUILD_STR ".", [] {
                 uint32_t v = getGameVersion();
-                return v == KEROSENE_GAME_BUILD ? std::string(KEROSENE_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
+                return v == MENU_GAME_BUILD ? std::string(MENU_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
             })
-            .info("ViceHook", "Hook version.", [] {
+            .info("Script Hook", "Hook version.", [] {
                 uint32_t v = getHookVersion();
                 return util::fmt("%u.%u.%u", (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
             })
@@ -246,12 +246,9 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". A story-mode menu for the supported title under VIctory-AMD, built on the ViceHook SDK.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
-        .info("Kerosene", "The menu Bogdy Menu is based on, by ACDevkit: github.com/ACDevkit/Kerosene (MIT). Copyright (c) 2026 the Kerosene authors.", [] { return std::string(KEROSENE_VERSION_STRING); })
-        .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
-        .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
-        .info("NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
-        .info("Model Names", "Public model name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
+        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". A story-mode menu for the supported title under VIctory-AMD.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+        .info("Target", "", [] { return std::string(MENU_GAME_BUILD_STR); })
+        .info("Licences", "Licences and credits: the NOTICE file in the licenses folder of the zip.")
         .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
     return id;
 }

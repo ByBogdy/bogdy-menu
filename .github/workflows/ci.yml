@@ -37,16 +37,18 @@ jobs:
   sim:
     name: Simulator test (Linux, g++)
     runs-on: ubuntu-latest
-    env:
-      # ViceHook larp-support (what the shipped ViceHook.dll is built from); pinned for reproducible native checks.
-      VICEHOOK_REF: e64ffc95e5463583f800a0875e4b1e807792f47c
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ACDevkit/vicehook
-          ref: ${{ env.VICEHOOK_REF }}
-          path: vicehook-sim
+      - name: Third-party sources check (names only in NOTICE*/LICENSE*)
+        shell: pwsh
+        run: ./scripts/check-names.ps1
+      - name: ViceHook SDK for the simulator (pinned in NOTICE-SOURCES.txt)
+        run: |
+          repo=$(sed -n 's/^VICEHOOK_REPO=//p' NOTICE-SOURCES.txt | tr -d '\r')
+          ref=$(sed -n 's/^VICEHOOK_REF=//p' NOTICE-SOURCES.txt | tr -d '\r')
+          git init -q vicehook-sim
+          git -C vicehook-sim fetch -q --depth 1 "$repo" "$ref"
+          git -C vicehook-sim checkout -q FETCH_HEAD
       - name: Model name lists for the fake game
         run: |
           grep -v '^#' data/vehicles.txt | cut -d'|' -f2 | sed '/^$/d' > /tmp/veh_names.txt

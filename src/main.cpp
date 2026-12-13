@@ -1,6 +1,6 @@
-// Kerosene - entry point. Two script fibers: the UI fiber (input, menu, per-frame features, HUD) never
+// Bogdy Menu - entry point. Two script fibers: the UI fiber (input, menu, per-frame features, HUD) never
 // waits; the worker fiber (jobs.cpp) runs anything that has to wait for the game.
-#include "kerosene.h"
+#include "menu.h"
 #include "startscreen.h"
 #include "toast.h"
 #include "vicehook_load.h"
@@ -78,12 +78,11 @@ void uiMain() {
     buildMenus();
 
     const uint32_t ver = getGameVersion();
-    util::log("Bogdy Menu v%s (based on Kerosene %s) loaded (game %u, ViceHook %06X, layer %s)", BOGDY_MENU_VERSION_STRING,
-              KEROSENE_VERSION_STRING, ver, getHookVersion(), ui::layerName());
-    if (ver != KEROSENE_GAME_BUILD)
-        util::notify("Bogdy Menu v%s: untested game build %u (made for %s)", BOGDY_MENU_VERSION_STRING, ver, KEROSENE_GAME_BUILD_STR);
+    util::log("Bogdy Menu v%s loaded (game %u, ViceHook %06X, layer %s)", BOGDY_MENU_VERSION_STRING, ver, getHookVersion(), ui::layerName());
+    if (ver != MENU_GAME_BUILD)
+        util::notify("Bogdy Menu v%s: untested game build %u (made for %s)", BOGDY_MENU_VERSION_STRING, ver, MENU_GAME_BUILD_STR);
     else
-        util::notify("Bogdy Menu v%s ready (based on Kerosene by ACDevkit): %s opens the menu (pad: RB + d-pad left)",
+        util::notify("Bogdy Menu v%s ready: %s opens the menu (pad: RB + d-pad left)",
                      BOGDY_MENU_VERSION_STRING, ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str());
 
     bool recovered = false;

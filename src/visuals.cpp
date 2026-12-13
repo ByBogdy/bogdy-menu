@@ -1,4 +1,4 @@
-// Kerosene - Visuals: ESP for peds and vehicles, waypoint marker, crosshair, radar and an info panel, drawn on
+// Bogdy Menu - Visuals: ESP for peds and vehicles, waypoint marker, crosshair, radar and an info panel, drawn on
 // ViceHook's overlay. On the engine (core.h + engine.h only, no hook code; see ENGINE.md).
 //
 // Everything is built on calls already proven in game: GET_SCREEN_COORD_FROM_WORLD_COORD (NPC Inspector marker),
@@ -11,7 +11,7 @@
 // through the peds' own nearby lists (see discover()); each frame only re-reads positions and projects them.
 //
 // Recording: ViceHook draws in its own window on top of the game, so a recording of the game's own picture
-// (OBS Game Capture) never contains Kerosene. Clean Recording Mode hides it all for display capture as before;
+// (OBS Game Capture) never contains Bogdy Menu. Clean Recording Mode hides it all for display capture as before;
 // Hide From Capture (EXP, ui::hideFromCapture) keeps it on your screen and out of captures and screenshots.
 // "Show In Clean Mode" keeps the visuals drawn in clean mode (for use together with Hide From Capture).
 //
@@ -147,7 +147,7 @@ void save() {
     ini.load(iniPath());  // keep everything else in settings.ini
     for (const BoolKey& b : boolKeys()) ini.seti(b.key, *b.v ? 1 : 0);
     for (const IntKey& i : intKeys()) ini.seti(i.key, *i.v);
-    ini.save(iniPath(), "Kerosene settings");
+    ini.save(iniPath(), "Bogdy Menu settings");
 }
 
 // ---- scan (4 times a second) ------------------------------------------------------------------
