@@ -1,5 +1,5 @@
-// Kerosene - utilities: strings, hashing, paths, ini files, logging.
-#include "kerosene.h"
+// Bogdy Menu - utilities: strings, hashing, paths, ini files, logging.
+#include "menu.h"
 #include "toast.h"
 #include <xinput.h>
 
@@ -204,7 +204,7 @@ std::wstring moduleDir() {
 std::wstring dataDir() {
     static std::wstring dir;
     if (dir.empty()) {
-        // Bogdy Menu keeps its data in BogdyMenu\ so it can sit beside an official Kerosene\ folder.
+        // Bogdy Menu keeps its data in BogdyMenu\ so it never mixes with another menu's data folder.
         dir = moduleDir() + L"BogdyMenu\\";
         CreateDirectoryW(dir.c_str(), nullptr);
     }
@@ -319,7 +319,7 @@ void Ini::seti(const std::string& k, int v) { set(k, fmt("%d", v)); }
 }  // namespace util
 
 // ---- pads -------------------------------------------------------------------------------------
-// ViceHook newer than 0.3.2 exports getPadState (XInput and, under larp, SDL 3 pads, merged); older builds don't,
+// ViceHook newer than 0.3.2 exports getPadState (XInput and, under emulator B, SDL 3 pads, merged); older builds don't,
 // so it is looked up, not linked, and XInput is read here instead (all four slots, merged the same way).
 namespace {
 typedef BOOL(WINAPI* GetPadStateFn)(util::Pad*);

@@ -1,4 +1,4 @@
-// Kerosene - Locations: teleport to named places from a user-supplied locations.txt.
+// Bogdy Menu - Locations: teleport to named places from a user-supplied locations.txt.
 //
 // Data: BogdyMenu\locations.txt (id | x | y | z | region | district | category | flags | name | area). Bogdy Menu
 // 0.1.1+ ships no list: the feature only shows up when you add your own file. Map positions can be approximate, so:
@@ -7,7 +7,7 @@
 //  - Fix Last Location saves where you really are as that place's exact spot (locations_fixes.txt, with height),
 //    and every fixed place also calibrates the rest: one fix shifts all positions, two or more far apart fit a
 //    shift + scale + rotation (least squares), so a handful of fixes corrects the whole map.
-#include "kerosene.h"
+#include "menu.h"
 
 #include <map>
 
@@ -79,7 +79,7 @@ void calibrate() {
 }
 
 void saveFixes() {
-    std::string out = "# Kerosene: exact spots you saved with Locations > Fix Last Location (id | x | y | z)\n";
+    std::string out = "# Bogdy Menu: exact spots you saved with Locations > Fix Last Location (id | x | y | z)\n";
     for (const Loc& l : g_locs)
         if (l.fixed) out += util::fmt("%s|%.2f|%.2f|%.2f\n", l.id.c_str(), l.fx, l.fy, l.fz);
     util::writeFile(fixesPath(), out);

@@ -1,6 +1,6 @@
 // Bogdy Menu - Scenes: one row sets the hour, the weather, traffic, pedestrians and game speed at once.
 // Four are built in; four slots are yours (BogdyMenu\scenes.ini) and can also remember the outfit.
-#include "kerosene.h"
+#include "menu.h"
 
 namespace scenes {
 namespace {

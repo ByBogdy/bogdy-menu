@@ -1,6 +1,6 @@
-// Kerosene - engine: everything a feature needs from the game, in Kerosene's own words and types.
+// Bogdy Menu - engine: everything a feature needs from the game, in the menu's own words and types.
 //
-// The one rule: a feature that includes "core.h" + "engine.h" (and not "kerosene.h") cannot see the hook's
+// The one rule: a feature that includes "core.h" + "engine.h" (and not "menu.h") cannot see the hook's
 // natives, ids or types, so it keeps working when the hook or the game build changes. Only an engine adapter
 // (engine_vicehook.cpp today) talks to the hook, and only the build tables (src/builds/) hold numbers that
 // belong to one game build. See src/ENGINE.md for how to move a feature over, add a build or swap the hook.
@@ -147,7 +147,7 @@ bool createPed(uint64_t key, Vec3 at, float heading, Handle* out);  // worker
 }  // namespace assets
 
 // ---- combat settings -------------------------------------------------------------------------
-// Kerosene's names for the game's combat settings. Each build table maps them to that build's ids;
+// the menu's names for the game's combat settings. Each build table maps them to that build's ids;
 // a setting the running build has no id for is skipped, never guessed.
 namespace combat {
 enum class Flag : uint8_t {

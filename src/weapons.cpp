@@ -1,4 +1,4 @@
-// Kerosene - Weapons.
+// Bogdy Menu - Weapons.
 //
 // What build 1.0.2.1 offers, and what is used here (each checked in game unless marked EXP):
 //  * Names: the game's own English weapon text table (data.rpf, 8756a159d58e61f7) is keyed by the weapon
@@ -13,7 +13,7 @@
 //  * Impact effects: IS_PED_SHOOTING, then a synchronous line probe from the camera along its aim
 //    (START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE + GET_SHAPE_TEST_RESULT, checked in game: status 2,
 //    hit flag, end point, entity) and ADD_EXPLOSION / START_SCRIPT_FIRE / teleport / delete / push at the hit.
-#include "kerosene.h"
+#include "menu.h"
 
 #include "weapons_default.inc"
 

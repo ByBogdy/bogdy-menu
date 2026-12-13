@@ -1,6 +1,6 @@
 // Bogdy Menu - Cinema Camera: mark points with the freecam, then fly smoothly through them.
 // Costs nothing while it isn't playing.
-#include "kerosene.h"
+#include "menu.h"
 
 namespace cinema {
 namespace {

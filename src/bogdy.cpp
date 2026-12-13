@@ -113,6 +113,22 @@ void lookUp() {
 }
 }  // namespace
 
+void keepOverlayAbove(double now) {
+    static double next = 0;
+    if (now < next) return;
+    next = now + 0.5;
+    const HWND overlay = FindWindowW(L"ViceHookOverlay", nullptr);
+    if (!overlay) return;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(overlay, &pid);
+    const HWND game = GetWindow(overlay, GW_OWNER);
+    if (pid != GetCurrentProcessId() || !game || GetForegroundWindow() != game) return;
+    for (HWND above = GetWindow(game, GW_HWNDPREV); above; above = GetWindow(above, GW_HWNDPREV))
+        if (above == overlay) return;  // already over the game
+    // Posted: the overlay belongs to another thread, which the game's script thread must not wait for.
+    SetWindowPos(overlay, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
+}
+
 bool engineMenuOpen() {
     lookUp();
     return g_engineOpen && g_engineOpen() != 0;
@@ -231,7 +247,6 @@ void startSearch() {
 int buildMenu() {
     const int page = ui::create("Bogdy Menu", "bogdy");
     const int keys = ui::create("Keys", "bogdy_keys");
-    const int credits = ui::create("Credits", "bogdy_credits");
     const int pad = ui::create("Pad", "bogdy_pad");
     g_favMenu = ui::create("Favourites", "favourites");
     g_searchMenu = ui::create("Search Results", "search");
@@ -242,8 +257,6 @@ int buildMenu() {
     std::vector<std::string> langs(i18n::kChoiceNames, i18n::kChoiceNames + i18n::kChoiceCount);
     ui::get(page)
         .info("Bogdy Menu", BOGDY_MENU_CREDIT ". Story mode only.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
-        .info("Based On", "The Kerosene release this build is based on: github.com/ACDevkit/Kerosene (MIT).",
-              [] { return std::string("Kerosene " KEROSENE_VERSION_STRING); })
         .info("Engine", "The emulator the game runs in, and its version when the program has one.", [] {
             const std::string v = engineVersion();
             return std::string(ui::layerName()) + (v.empty() ? "" : " " + v);
@@ -256,7 +269,7 @@ int buildMenu() {
         .action("Search Every Menu...", "Type part of a row's name (English or Spanish): every page is searched.", [] { startSearch(); })
         .link("Keys", keys, "Which key does what in the game, the engine and this menu.")
         .link("Pad", pad, "Gamepad navigation options.")
-        .link("Credits", credits, "Kerosene, ViceHook, MinHook, NativeDB: authors and licences.")
+        .info("Licences", "Licences and credits: the NOTICE file in the licenses folder of the zip.")
         .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
 
     ui::get(keys).rebuild = [](ui::Menu& m) {
@@ -283,15 +296,6 @@ int buildMenu() {
         .toggle("D-Pad Release Check", &s.padVerify,
                 "Ignore a d-pad press the pad no longer reports (fixes a menu that keeps scrolling down by itself).", persist)
         .exp();
-
-    ui::get(credits)
-        .info("Bogdy Menu", "Bogdy Menu - based on Kerosene by ACDevkit (MIT). Changes: Copyright (c) 2026 ByBogdy (MIT).")
-        .info("Kerosene", "Copyright (c) 2026 the Kerosene authors (ACDevkit). MIT licence. github.com/ACDevkit/Kerosene", [] { return std::string("MIT"); })
-        .info("ViceHook", "Script hook, overlay and spawn calls. Ethan Aldrich, github.com/0x000NULL/vicehook. MIT licence.", [] { return std::string("MIT"); })
-        .info("MinHook", "Linked into ViceHook.dll. Copyright (C) 2009-2017 Tsuda Kageyu. BSD 2-Clause.", [] { return std::string("BSD-2"); })
-        .info("NativeDB", "Native names and signatures: ScriptHook VI (github.com/modpapi/scripthook-vi). CC BY 4.0, adapted.", [] { return std::string("CC BY 4.0"); })
-        .info("Model Names", "ViceViewerVI / OpenVI-CE public model name list. MIT.", [] { return std::string("MIT"); })
-        .info("Licences", "Full texts: the licenses folder of the zip, and CREDITS.md at github.com/ByBogdy/bogdy-menu.");
 
     ui::get(g_favMenu).rebuild = [](ui::Menu& m) {
         for (const auto& p : g_pins) {

@@ -1,9 +1,9 @@
-// Kerosene - Vehicle spawner and vehicle options.
+// Bogdy Menu - Vehicle spawner and vehicle options.
 //
 // Spawning goes through ViceHook's spawnVehicle (the game's async creation task, pinned until it
 // completes: tried in game 2026-12-01). Model keys are 64-bit, built from model names
 // (util::modelKey), and the list only shows models the game accepts (models::validateSome).
-#include "kerosene.h"
+#include "menu.h"
 
 namespace vehicles {
 namespace {
@@ -23,6 +23,50 @@ const float kPower[] = {1.0f, 1.5f, 2.0f, 3.0f, 5.0f, 10.0f, 25.0f, 50.0f};
 const char* const kPowerNames[] = {"x1 (stock)", "x1.5", "x2", "x3", "x5", "x10", "x25", "x50"};
 int g_rgb[6] = {255, 62, 165, 46, 230, 255};  // primary R G B, secondary R G B (kept for when a setter exists)
 
+// ---- Grip (MIT; credit in NOTICE) ---------------------------------------------------------------------------
+// This build has no per-vehicle grip or downforce, so each frame the car you drive is on the ground it is pushed along
+// its own down axis by (Grip - 1) x g of extra speed per second, growing with speed (full from 20 m/s, about 72 km/h)
+// like a car's aero. An impulse relative to the mass, so the same Grip feels the same on a bike and a truck. Nothing
+// is pushed in the air, in water, tipped past about 70 degrees, while the game clock stands (paused), unless you
+// drive, in Noclip, or on boats, aircraft and trailers. 1x (the default) does nothing.
+float g_grip = 1.0f;
+int g_gripMs = -1;  // the game timer at the last Grip frame (-1: none yet)
+constexpr float kGripFull = 20.f;      // m/s: the downforce is full from this speed
+constexpr float kGripMinSpeed = 1.f;   // m/s: slower, nothing
+constexpr float kGripUpright = 0.35f;  // GET_ENTITY_UPRIGHT_VALUE below this: nothing
+
+bool roadVehicle(uint64_t key) {
+    static uint64_t s_key = 0;
+    static bool s_ok = false;
+    if (key == s_key) return s_ok;
+    s_key = key;
+    const models::Model* m = models::find(models::VEHICLES, key);
+    const std::string c = m ? m->category : std::string(), name = m ? m->name : std::string();
+    // Aircraft and a boat filed under the mixed categories.
+    static const char* const kNotCars[] = {"buzzard", "cargobob", "crake", "lazer", "maverick", "polmav", "valkyrie", "coastguard"};
+    bool named = false;
+    for (const char* a : kNotCars) named = named || name == a;
+    const bool boat = game::modelIsBoat(key) || c == "Boats";
+    s_ok = key && !boat && !named && c != "Helicopters" && c != "Planes" && c != "Trailers & Trains";
+    return s_ok;
+}
+
+void downforce(const Vehicle& v) {
+    const float grip = std::max(1.f, std::min(5.f, g_grip));
+    if (grip <= 1.01f) { g_gripMs = -1; return; }
+    const int ms = MISC::GET_GAME_TIMER();
+    const int step = g_gripMs < 0 ? 0 : ms - g_gripMs;
+    g_gripMs = ms;
+    if (step <= 0 || step > 250) return;  // paused (the timer stood), or the first frame after a pause / load
+    if (VEHICLE::GET_PED_IN_VEHICLE_SEAT(v, -1) != game::me() || noclip::active()) return;
+    const float k = std::min(1.f, ENTITY::GET_ENTITY_SPEED(v) / kGripFull);
+    if (k * kGripFull < kGripMinSpeed) return;
+    if (ENTITY::IS_ENTITY_IN_AIR(v) || ENTITY::GET_ENTITY_UPRIGHT_VALUE(v) < kGripUpright || ENTITY::IS_ENTITY_IN_WATER(v)) return;
+    if (!roadVehicle(game::modelOf(v))) return;
+    const float dt = std::min(0.1f, float(step) / 1000.f);
+    const float dv = (grip - 1.f) * 9.81f * k * k * dt;
+    ENTITY::APPLY_FORCE_TO_ENTITY_CENTER_OF_MASS(v, 1, game::vec(0.f, 0.f, -dv), FALSE, TRUE, TRUE, FALSE);
+}
 bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
 std::string modelDesc(const models::Model& m) {
@@ -33,6 +77,17 @@ std::string modelDesc(const models::Model& m) {
 
 // label: what to show (the typed text for typed spawns, the pretty name for list entries).
 void spawn(uint64_t key, const std::string& label) {
+    // One request per press: a second request for the same model within half a second is the same press
+    // reported twice (issue #162), not a wish for two vehicles.
+    static uint64_t s_lastKey = 0;
+    static double s_lastAt = -1.0;
+    const double now = util::now();
+    if (key == s_lastKey && s_lastAt >= 0.0 && now - s_lastAt < 0.5) {
+        util::log("spawn \"%s\": ignored a repeat request %.0f ms after the last one", label.c_str(), (now - s_lastAt) * 1000.0);
+        return;
+    }
+    s_lastKey = key;
+    s_lastAt = now;
     jobs::post(("Spawning " + label).c_str(), [key, label] {
         Ped p = game::me();
         if (!p.valid()) return;
@@ -53,8 +108,9 @@ void spawn(uint64_t key, const std::string& label) {
         Vector3 pos = game::offset(p, 0.f, 5.0f, 0.5f);
         float heading = game::heading(p);  // radians, as the spawn call expects
         Vehicle v;
-        bool ok = game::createVehicle(key, pos, heading, &v);
-        if (!ok) {
+        bool issued = false;
+        bool ok = game::createVehicle(key, pos, heading, &v, &issued);
+        if (!ok && !issued) {  // retry only when the game never got the first request (issue #162)
             util::log("spawn \"%s\": first attempt failed, retrying once", label.c_str());
             WAIT(250);
             game::loadModel(key, 2000);
@@ -239,7 +295,9 @@ int buildOptions() {
             Vehicle v = game::vehicle();
             if (v.valid()) VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));
         })
-        .action("Max Performance", "Engine x5, +40% top speed, indestructible, repaired.", [] {
+        .real("Grip", &g_grip, 1.0f, 5.0f, 0.5f, "%.1fx", "Holds the vehicle you drive to the road: a downforce that grows with "
+              "speed (full from about 72 km/h), for more grip in corners and less rolling over. 1x is stock; 3x works well. "
+              "Never in the air, in water or upside down, and not on boats, aircraft or trailers.")        .action("Max Performance", "Engine x5, +40% top speed, indestructible, repaired.", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             g_power = 4;
@@ -290,8 +348,9 @@ int buildOptions() {
 
 void tick(double now) {
     Vehicle v = game::vehicle();
-    if (!v.valid()) return;
+    if (!v.valid()) { g_gripMs = -1; return; }
     if (g_power > 0) VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE(v, kPower[g_power]);
+    downforce(v);
     if (now < g_nextSlow) return;
     g_nextSlow = now + 0.5;
     if (g_god) {

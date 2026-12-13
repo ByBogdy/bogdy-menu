@@ -1,10 +1,11 @@
-// Kerosene - menu engine: theme, drawing, navigation, input, text entry.
+// Bogdy Menu - menu engine: theme, drawing, navigation, input, text entry.
 //
 // Input comes from ViceHook's keyboard handler, not GetAsyncKeyState: while a plugin blocks the game's
 // input, ViceHook's GetAsyncKeyState hook answers "nothing pressed" to every caller except ViceHook
 // itself (vicehook/src/input.cpp), plugins included. The handler is fed from the real key state, only
 // while the game window has focus, once per game frame.
-#include "kerosene.h"
+#include "menu.h"
+#include "input_core.h"
 #include <sstream>
 
 #include <deque>
@@ -42,9 +43,9 @@ const Accent kAccents[] = {
     {"Bogdy Sunset", 0xFFD36BFF, 0xFF3D8BFF},         // the VIctory-AMD launcher's gold and sunset pink
 };
 
-// Everything a theme file (Kerosene\themes\*.ini) can set. X(variable, default, key in the theme file).
+// Everything a theme file (Bogdy Menu\themes\*.ini) can set. X(variable, default, key in the theme file).
 // The built-in themes use these defaults; a custom theme starts from them and overrides what it lists.
-#define KEROSENE_THEME_COLORS(X) \
+#define MENU_THEME_COLORS(X) \
     X(BannerTop, 0x2A1450FF, "banner_top") X(BannerBottom, 0x0F0A1CFF, "banner_bottom") \
     X(TitleBar, 0x0A0713F5, "title_bar") X(CrumbBar, 0x140E22F0, "breadcrumb") X(Panel, 0x0E0A17E0, "panel") \
     X(RowStripe, 0xFFFFFF07, "row_stripe") X(DescBg, 0x0A0712F0, "description") X(FooterBg, 0x07050DF5, "footer") \
@@ -53,7 +54,7 @@ const Accent kAccents[] = {
     X(On, 0x3CF5BEFF, "toggle_on") X(Off, 0x857C99FF, "toggle_off") X(TrackOff, 0x2C2639FF, "toggle_track") \
     X(Exp, 0xFFB547FF, "badge_exp") X(NA, 0x7A7290FF, "badge_na") X(Border, 0x00000000, "border_color") \
     X(Sel, 0x00000000, "selection_color") X(Glow, 0x00000000, "glow_color")
-#define KEROSENE_THEME_SIZES(X) \
+#define MENU_THEME_SIZES(X) \
     X(BannerH, 0.088f, "banner_height") X(TitleH, 0.036f, "title_height") X(CrumbH, 0.024f, "breadcrumb_height") \
     X(RowH, 0.0335f, "row_height") X(PadX, 0.012f, "padding") X(FooterRowH, 0.021f, "footer_row_height") \
     X(TextTitle, 0.022f, "text_title") X(TextRow, 0.0180f, "text_row") X(TextDesc, 0.0150f, "text_description") \
@@ -61,14 +62,14 @@ const Accent kAccents[] = {
     X(GlowPx, 0.f, "glow_size")
 namespace th {
 #define X(v, d, k) uint32_t v = d;
-KEROSENE_THEME_COLORS(X)
+MENU_THEME_COLORS(X)
 #undef X
 #define X(v, d, k) float v = d;
-KEROSENE_THEME_SIZES(X)
+MENU_THEME_SIZES(X)
 #undef X
 int MaxVisible = 11;
 constexpr float SliderBoxW = 0.076f, ListBoxW = 0.104f;
-constexpr float TitleAspect = 1024.0f / 128.0f;   // Kerosene\titles\*.png canvas
+constexpr float TitleAspect = 1024.0f / 128.0f;   // Bogdy Menu\titles\*.png canvas
 // Segoe UI (ViceHook's overlay font): baseline 1.079 em below the box top, cap height 0.70 em.
 constexpr float CapCentre = 0.74f;
 constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
@@ -105,7 +106,7 @@ void applyBogdyPalette(int idx) {
 }
 }  // namespace
 
-// ---- custom themes: Kerosene\themes\*.ini (see themes\README.txt) ----
+// ---- custom themes: Bogdy Menu\themes\*.ini (see themes\README.txt) ----
 namespace {
 struct CustomTheme { std::string file, name; };
 std::vector<CustomTheme> g_custom;
@@ -174,8 +175,8 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
 void applyTheme() {
     const int idx = settings.accent;
 #define X(v, d, k) th::v = d;
-    KEROSENE_THEME_COLORS(X)
-    KEROSENE_THEME_SIZES(X)
+    MENU_THEME_COLORS(X)
+    MENU_THEME_SIZES(X)
 #undef X
     th::MaxVisible = 11;
     g_look = ThemeLook{};
@@ -187,7 +188,7 @@ void applyTheme() {
         g_acc2 = a.secondary;
         if (idx == kBogdyNoir || idx == kBogdySunset) {
             applyBogdyPalette(idx);
-            g_look.site = false;  // the "based on Kerosene" credit line is drawn on every theme
+            g_look.site = false;  // the "credits: NOTICE" line is drawn on every theme
         }
         return;
     }
@@ -220,12 +221,12 @@ void applyTheme() {
     parseColor(ini.get("accent"), &g_acc);
     parseColor(ini.get("accent2"), &g_acc2);
 #define X(v, d, k) parseColor(ini.get(k), &th::v);
-    KEROSENE_THEME_COLORS(X)
+    MENU_THEME_COLORS(X)
 #undef X
     const float textScale = std::max(0.5f, std::min(2.f, ini.getf("text_scale", 1.f)));
     const float sizeScale = std::max(0.5f, std::min(2.f, ini.getf("size_scale", 1.f)));
 #define X(v, d, k) th::v = std::max(0.f, std::min(0.3f, ini.getf(k, th::v)));
-    KEROSENE_THEME_SIZES(X)
+    MENU_THEME_SIZES(X)
 #undef X
     for (float* t : {&th::TextTitle, &th::TextRow, &th::TextDesc, &th::TextSmall, &th::TextFooter}) *t *= textScale;
     for (float* t : {&th::BannerH, &th::TitleH, &th::CrumbH, &th::RowH, &th::FooterRowH}) *t *= sizeScale;
@@ -427,8 +428,8 @@ void refresh() {
     clampScroll(g_nav.back(), int(get(g_nav.back().menu).items.size()));
 }
 void open() {
-    if (bogdy::engineMenuOpen()) {  // the VIctory-AMD F1 menu has the arrows and Enter: don't fight over them
-        util::notify("Close the engine menu (F1) first");
+    if (bogdy::engineMenuOpen()) {  // the VIctory-AMD F10 menu has the arrows and Enter: don't fight over them
+        util::notify("Close the engine menu (F10) first");
         return;
     }
     if (g_nav.empty()) push(0);
@@ -445,8 +446,10 @@ bool hidden() { return settings.cleanMode && !g_open; }
 //  Input
 // ---------------------------------------------------------------------------------------------
 namespace {
-bool g_down[256];
-int g_presses[256];       // presses since last frame (a tap shorter than a frame still counts)
+// Each key's merged state (keyboard handler + pad poll) and its presses since last frame (a tap shorter than a
+// frame still counts). A press is an edge, not every key-down: see input_core.h (issues #162, #165).
+inputcore::KeyEdge g_keys[256];
+bool g_down[256];         // this frame's view of g_keys[k].down() (the handler keeps it current between frames)
 bool g_pressedNow[256];   // this frame's view
 bool g_usingPad = false;
 
@@ -472,11 +475,11 @@ const KeyName kKeyNames[] = {
 const char* const kHotkeyLabels[] = {"Open / Close Menu", "Clean Recording Mode", "Ghost Observer", "Noclip"};
 const char* const kHotkeyIni[] = {"menu_key", "clean_key", "ghost_key", "noclip_key"};
 const int kAutoVictory[] = {VK_F7, VK_F8, VK_F9, VK_F11};
-const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11};
-const int kAutoLarp[] = {VK_F7, VK_F8, VK_F6, VK_F11};  // larp uses F9 (performance panel) and F10 (settings)
-// VIctory-AMD (bogdy.exe) owns F1 (engine menu), F7 (first person / capture), F8 (pass recorder / diagnostics),
-// F9 (performance panel) and F10 (settings): menu F2, clean F6, ghost F4, noclip F11.
-const int kAutoBogdy[] = {VK_F2, VK_F6, VK_F4, VK_F11};
+const int kAutoEmuA[] = {VK_F6, VK_F10, VK_F9, VK_F11};
+const int kAutoEmuB[] = {VK_F7, VK_F8, VK_F6, VK_F11};  // emulator B uses F9 (performance panel) and F10 (settings)
+// VIctory-AMD (bogdy.exe) owns F5, F6, F7 (first person / capture), F8 (pass recorder / diagnostics),
+// F9 (performance panel) and F10 (settings): menu F2, clean F3, ghost F4, noclip F11.
+const int kAutoBogdy[] = {VK_F2, VK_F3, VK_F4, VK_F11};
 
 std::function<void(int)> g_captureDone;
 bool g_capturing = false;
@@ -485,7 +488,23 @@ double g_captureSince = 0;
 int g_swallowUp = 0;        // the captured key: its release is not a press for the menu
 }  // namespace
 
-// The layer, by the name of the program the game runs in: darner*.exe, larp.exe (listed as CNF), VIctory-AMD
+// Lower-case ASCII FNV-1a of the first n characters (0 if the name is shorter): the other emulators are matched by
+// the hash of their program-name prefix, so their names never appear in this source.
+template <typename C>
+uint32_t prefixHash(const C* s, size_t n) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < n; ++i) {
+        if (!s[i]) return 0;
+        uint32_t c = uint32_t(s[i]);
+        if (c >= 'A' && c <= 'Z') c += 32;
+        h = (h ^ c) * 16777619u;
+    }
+    return h;
+}
+constexpr uint32_t kEmuAHash = 0x5C385491u;  // 6-character program-name prefix of emulator A
+constexpr uint32_t kEmuBHash = 0x61DF965Cu;  // 4-character program-name prefix of emulator B
+
+// The layer, by the name of the program the game runs in: emulator A*.exe, emulator B.exe (listed as CNF), VIctory-AMD
 // (victory-amd.exe as the launcher ships it, or bogdy*.exe from source), else VIctory.
 Layer layer() {
     static int cached = -1;
@@ -496,27 +515,27 @@ Layer layer() {
         name = name ? name + 1 : path;
         const size_t len = wcslen(name);
         const bool exe = len > 4 && _wcsnicmp(name + len - 4, L".exe", 4) == 0;
-        cached = int(_wcsnicmp(name, L"darner", 6) == 0 ? Layer::Darner
-                     : _wcsnicmp(name, L"larp", 4) == 0 ? Layer::Larp
+        cached = int(prefixHash(name, 6) == kEmuAHash ? Layer::EmuA
+                     : prefixHash(name, 4) == kEmuBHash ? Layer::EmuB
                      : exe && (_wcsnicmp(name, L"bogdy", 5) == 0 || _wcsnicmp(name, L"victory-amd", 11) == 0) ? Layer::Bogdy
                      : Layer::Victory);
-        // BOGDY_MENU_LAYER=bogdy|victory|darner|larp overrides the detection (tests, renamed hosts).
+        // BOGDY_MENU_LAYER=bogdy|victory|emulator A|emulator B overrides the detection (tests, renamed hosts).
         char forced[16] = {};
         if (GetEnvironmentVariableA("BOGDY_MENU_LAYER", forced, sizeof(forced)) > 0) {
             const std::string f = util::lower(forced);
             if (f == "bogdy") cached = int(Layer::Bogdy);
             else if (f == "victory") cached = int(Layer::Victory);
-            else if (f == "darner") cached = int(Layer::Darner);
-            else if (f == "larp") cached = int(Layer::Larp);
+            else if (f == "emua" || (f.size() == 6 && prefixHash(f.c_str(), 6) == kEmuAHash)) cached = int(Layer::EmuA);
+            else if (f == "emub" || (f.size() == 4 && prefixHash(f.c_str(), 4) == kEmuBHash)) cached = int(Layer::EmuB);
         }
     }
     return Layer(cached);
 }
-bool underDarner() { return layer() == Layer::Darner; }
+bool underEmuA() { return layer() == Layer::EmuA; }
 const char* layerName() {
     switch (layer()) {
-        case Layer::Darner: return "darner";
-        case Layer::Larp: return "larp (CNF)";
+        case Layer::EmuA: return "emulator A";
+        case Layer::EmuB: return "emulator B";
         case Layer::Bogdy: return "VIctory-AMD (Bogdy)";
         default: return "VIctory";
     }
@@ -535,17 +554,17 @@ int keyFromName(const std::string& name) {
     return 0;
 }
 bool reservedKey(int vk, std::string* who) {
-    if (underDarner() && (vk == VK_F1 || vk == VK_F2 || vk == VK_F3 || vk == VK_F7 || vk == VK_F8)) {
-        if (who) *who = vk == VK_F1 ? "darner's settings menu" : vk == VK_F2 ? "darner's what-limits-fps line"
-                      : vk == VK_F3 ? "darner's stats panel" : vk == VK_F7 ? "darner's hard GPU flush" : "darner's soft GPU flush";
+    if (underEmuA() && (vk == VK_F1 || vk == VK_F2 || vk == VK_F3 || vk == VK_F7 || vk == VK_F8)) {
+        if (who) *who = vk == VK_F1 ? "emulator A's settings menu" : vk == VK_F2 ? "emulator A's what-limits-fps line"
+                      : vk == VK_F3 ? "emulator A's stats panel" : vk == VK_F7 ? "emulator A's hard GPU flush" : "emulator A's soft GPU flush";
         return true;
     }
-    if (layer() == Layer::Larp && (vk == VK_F9 || vk == VK_F10)) {
-        if (who) *who = vk == VK_F9 ? "larp's performance panel" : "larp's settings menu";
+    if (layer() == Layer::EmuB && (vk == VK_F9 || vk == VK_F10)) {
+        if (who) *who = vk == VK_F9 ? "emulator B's performance panel" : "emulator B's settings menu";
         return true;
     }
-    if (layer() == Layer::Bogdy && (vk == VK_F1 || vk == VK_F7 || vk == VK_F8 || vk == VK_F9 || vk == VK_F10)) {
-        if (who) *who = vk == VK_F1 ? "the VIctory-AMD engine menu" : vk == VK_F7 ? "VIctory-AMD's first person / capture key"
+    if (layer() == Layer::Bogdy && (vk == VK_F1 || vk == VK_F5 || vk == VK_F6 || vk == VK_F7 || vk == VK_F8 || vk == VK_F9 || vk == VK_F10)) {
+        if (who) *who = vk == VK_F5 ? "on-foot mode" : vk == VK_F6 ? "cursor lock" : vk == VK_F1 ? "legacy VIctory-AMD settings" : vk == VK_F7 ? "VIctory-AMD's first person / capture key"
                       : vk == VK_F8 ? "VIctory-AMD's pass recorder / diagnostics key"
                       : vk == VK_F9 ? "VIctory-AMD's performance panel" : "VIctory-AMD's settings";
         return true;
@@ -554,7 +573,7 @@ bool reservedKey(int vk, std::string* who) {
 }
 int autoHotkey(Hotkey h) {
     const Layer l = layer();
-    return (l == Layer::Darner ? kAutoDarner : l == Layer::Larp ? kAutoLarp : l == Layer::Bogdy ? kAutoBogdy : kAutoVictory)[int(h)];
+    return (l == Layer::EmuA ? kAutoEmuA : l == Layer::EmuB ? kAutoEmuB : l == Layer::Bogdy ? kAutoBogdy : kAutoVictory)[int(h)];
 }
 int hotkey(Hotkey h) {
     const int k = settings.keys[int(h)];
@@ -571,7 +590,8 @@ void captureKey(std::function<void(int)> done) {
 bool capturingKey() { return g_capturing; }
 
 // Keyboard handler (script thread). While a key is being captured, key presses go to the capture, not the menu.
-void onKeyboard(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDown, BOOL isUp) {
+void onKeyboard(DWORD key, WORD, BYTE, BOOL, BOOL withAlt, BOOL wasDown, BOOL isUp) {
+    if (inputcore::windowClosePress(key == VK_F4, withAlt || g_down[VK_MENU] || g_down[VK_LMENU] || g_down[VK_RMENU], isUp != FALSE)) return;
     if (key >= 256) return;
     if (g_capturing && !isUp) {
         if (wasDown || isPadKey(int(key))) return;  // auto-repeat (the Enter that started it), pad buttons
@@ -581,14 +601,35 @@ void onKeyboard(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDown, BOOL isUp) {
     }
     if (isUp && int(key) == g_swallowUp) {
         g_swallowUp = 0;
-        g_down[key] = false;
+        g_keys[key].handlerDown = false;
+        g_down[key] = g_keys[key].down();
         return;
     }
-    g_down[key] = !isUp;
-    if (!isUp) {
-        ++g_presses[key];
-        g_usingPad = isPadKey(int(key));
+    // Only an up -> down edge is a press: auto-repeat and a second source's copy of the same press are not.
+    const bool pad = isPadKey(int(key));
+    if (g_keys[key].onHandler(isUp != FALSE, wasDown != FALSE, util::now(), pad ? inputcore::kPad : inputcore::kKey))
+        g_usingPad = pad;
+    g_down[key] = g_keys[key].down();
+}
+
+// The pad, read by the menu itself every frame. Pad buttons reach the menu even when ViceHook's keyboard handler
+// doesn't forward them (issue #165), and a button both sources report is still one press (issue #162).
+static void pollPad(double now, util::Pad* pad, bool* havePad) {
+    static double s_nextTry = 0;
+    *havePad = false;
+    if (now >= s_nextTry) {
+        *havePad = util::padState(pad);
+        // No pad: look again in a second (XInputGetState on empty slots is slow), not every frame.
+        if (!*havePad) s_nextTry = now + 1.0;
     }
+    static const struct { int vk; WORD bit; } kMap[] = {
+        {VK_GAMEPAD_DPAD_UP, 0x0001}, {VK_GAMEPAD_DPAD_DOWN, 0x0002}, {VK_GAMEPAD_DPAD_LEFT, 0x0004},
+        {VK_GAMEPAD_DPAD_RIGHT, 0x0008}, {VK_GAMEPAD_MENU, 0x0010}, {VK_GAMEPAD_VIEW, 0x0020},
+        {VK_GAMEPAD_LEFT_SHOULDER, 0x0100}, {VK_GAMEPAD_RIGHT_SHOULDER, 0x0200}, {VK_GAMEPAD_A, 0x1000},
+        {VK_GAMEPAD_B, 0x2000}, {VK_GAMEPAD_X, 0x4000}, {VK_GAMEPAD_Y, 0x8000}};
+    const WORD buttons = *havePad ? pad->buttons : 0;
+    for (const auto& m : kMap)
+        if (g_keys[m.vk].onPoll((buttons & m.bit) != 0, now)) g_usingPad = true;
 }
 
 // UI fiber, each frame: finish a capture.
@@ -608,14 +649,15 @@ bool keyDown(int vk) { return vk > 0 && vk < 256 && g_down[vk]; }
 bool keyPressed(int vk) { return vk > 0 && vk < 256 && g_pressedNow[vk]; }
 
 static void updateInput(double now) {
+    // Bogdy Menu: the real pad state, for the buttons, the left stick and the d-pad release check.
+    util::Pad pad{};
+    bool havePad = false;
+    pollPad(now, &pad, &havePad);
     for (int k = 0; k < 256; ++k) {
-        g_pressedNow[k] = g_presses[k] > 0;
-        g_presses[k] = 0;
+        g_pressedNow[k] = g_keys[k].consume();
+        g_down[k] = g_keys[k].down();
     }
     const bool rb = g_down[VK_GAMEPAD_RIGHT_SHOULDER];
-    // Bogdy Menu pad options: the real pad state, for the left stick and for the d-pad release check.
-    util::Pad pad{};
-    const bool havePad = (settings.padStick || settings.padVerify) && util::padState(&pad);
     static bool s_stickPrev[4] = {};
     bool stick[4] = {};  // up, down, left, right past the deadzone
     if (havePad && settings.padStick) {
@@ -626,7 +668,10 @@ static void updateInput(double now) {
         const struct { int vk; WORD bit; } dpad[] = {{VK_GAMEPAD_DPAD_UP, 0x0001}, {VK_GAMEPAD_DPAD_DOWN, 0x0002},
                                                      {VK_GAMEPAD_DPAD_LEFT, 0x0004}, {VK_GAMEPAD_DPAD_RIGHT, 0x0008}};
         for (const auto& d : dpad)
-            if (g_down[d.vk] && !(pad.buttons & d.bit) && !g_pressedNow[d.vk]) g_down[d.vk] = false;
+            if (g_down[d.vk] && !(pad.buttons & d.bit) && !g_pressedNow[d.vk]) {
+                g_keys[d.vk].handlerDown = false;
+                g_down[d.vk] = false;
+            }
     }
     auto withStick = [&](std::pair<bool, bool> r, int dir) {
         if (stick[dir]) { r.first = true; r.second = r.second || !s_stickPrev[dir]; }
@@ -1246,8 +1291,8 @@ void drawMenu() {
     }
     if (g_look.version)
         text("v" BOGDY_MENU_VERSION_STRING, x + w - PX(8), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xC0), 2);
-    // Credit, bottom left on every theme (Kerosene's own themes showed kerosene.gg here).
-    text(i18n::tr("based on Kerosene"), SnapX(x + PX(9)), SnapY(y + th::BannerH - PY(12)), th::TextFooter - 0.002f,
+    // Credit, bottom left on every theme: points to the NOTICE file.
+    text(i18n::tr("credits: NOTICE"), SnapX(x + PX(9)), SnapY(y + th::BannerH - PY(12)), th::TextFooter - 0.002f,
          WithA(th::TextDim, 0xB0), 0);
     if (snowOn) xmas::snowCap(x, y, w);
     hgrad(x, y + th::BannerH - PY(2), w, PY(2), acc, acc2);
@@ -1452,15 +1497,35 @@ void hideFromCapture(bool on) {
 int captureState() { return g_capState; }
 
 void tick(double now, float dt) {
+    bogdy::keepOverlayAbove(now);
     displayCaptureTick(now);
     updateInput(now);
+    // F10 takes navigation priority. Release the input hold even during rebinding.
+    if (bogdy::engineMenuOpen()) {
+        if (g_open) {
+            close();
+            util::log("menu closed for engine settings");
+        }
+        g_blockLinger = false;
+        g_text.active = false;
+        g_capturing = false;
+        g_captured = -1;
+        g_captureDone = {};
+        g_fade = 0.f;
+        for (auto& pressed : g_pressedNow) pressed = false;
+        bogdy::holdInput(false);
+        return;
+    }
     captureTick(now);
 
     if (g_text.active) {
         textInputFrame();
         blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);
     } else {
-        if (g_btn[B_TOGGLE].pressed) { if (g_open) close(); else open(); }
+        if (g_btn[B_TOGGLE].pressed) {
+            if (g_open) close(); else open();
+            util::log("menu toggle: %s", g_open ? "open" : "closed");
+        }
         else if (g_open) navigate();
         if (g_open || (g_blockLinger && anyMenuKeyHeld())) blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);
         else g_blockLinger = false;

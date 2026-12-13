@@ -35,7 +35,7 @@ VH_API BOOL nativeExists(uint64_t id);
 // ---- Keyboard and pad -----------------------------------------------------
 // Called on the script thread for each key transition while the game window
 // has focus. Same signature as Script Hook V's KeyboardHandler. Pad buttons
-// (see getPadState: XInput, and SDL 3 under larp) arrive here too, as VK_GAMEPAD_A ... VK_GAMEPAD_VIEW
+// (see getPadState: XInput, and SDL 3 under emulator B) arrive here too, as VK_GAMEPAD_A ... VK_GAMEPAD_VIEW
 // (winuser.h): A B X Y, the shoulders, the triggers, the d-pad, Menu and View.
 // No keys reach plugins while ViceHook's console is open.
 typedef void (*KeyboardHandler)(DWORD key, WORD repeats, BYTE scanCode, BOOL isExtended,
@@ -45,13 +45,13 @@ VH_API void keyboardHandlerUnregister(KeyboardHandler handler);
 // Keeps input from the game for this frame: call it every frame you need it
 // (it lapses on its own). The game reads the keyboard through the layer, which
 // is blocked for every key; for pads only the d-pad, A and B are blocked: Xbox
-// pads read through XInput, and under larp every pad it reads through SDL 3.
+// pads read through XInput, and under emulator B every pad it reads through SDL 3.
 #define VH_BLOCK_KEYBOARD 1
 #define VH_BLOCK_PAD_NAV 2
 VH_API void blockGameInput(uint32_t what);
 // Every pad ViceHook reads, merged: XInput pads (Xbox pads, and anything
 // DS4Windows or Steam shows as one) and, under a layer that reads controllers
-// through SDL 3 (larp), the pads it sees, PlayStation pads included. Same layout
+// through SDL 3 (emulator B), the pads it sees, PlayStation pads included. Same layout
 // as XINPUT_GAMEPAD: XINPUT_GAMEPAD_* button bits (A is cross, B circle), sticks
 // -32768..32767 with up and right positive, triggers 0..255. Never blocked.
 // FALSE, all zero, without a pad. From a script fiber. Newer than ViceHook

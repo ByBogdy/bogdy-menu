@@ -1,4 +1,4 @@
-// Kerosene - core: the parts of Kerosene that don't touch the game hook (strings, files, logging, the slow-work
+// Bogdy Menu - core: the parts of Bogdy Menu that don't touch the game hook (strings, files, logging, the slow-work
 // fiber, the model lists, the menu engine), plus the public API of features moved onto the engine.
 //
 // A feature that includes only "core.h" and "engine.h" cannot call the hook's natives: that is the point.
@@ -51,7 +51,7 @@
 namespace util {
 std::string fmt(const char* f, ...);
 void notify(const char* f, ...);  // corner notification (skipped in clean recording mode) + log
-void log(const char* f, ...);     // ViceHook.log, prefixed "[Kerosene]"
+void log(const char* f, ...);     // ViceHook.log, prefixed "[Bogdy Menu]"
 std::string upper(std::string s);
 std::string lower(std::string s);
 std::string trim(const std::string& s);
@@ -63,13 +63,13 @@ uint64_t modelKey(const std::string& name);   // the game's 64-bit model key: Mu
 std::string toUtf8(const std::wstring& w);
 std::wstring toWide(const std::string& s);
 bool fileExists(const std::wstring& p);
-std::wstring moduleDir();                      // folder of Kerosene.asi (the mods folder)
-std::wstring dataDir();                        // <mods>\Kerosene\  (created on first use)
+std::wstring moduleDir();                      // folder of BogdyMenu.asi (the mods folder)
+std::wstring dataDir();                        // <mods>\Bogdy Menu\  (created on first use)
 std::vector<std::string> readLines(const std::wstring& path);
 bool writeFile(const std::wstring& path, const std::string& text);
 double now();                                  // seconds, high resolution
 // Every pad, merged, in XINPUT_GAMEPAD's layout: buttons (XINPUT_GAMEPAD_* bits), triggers 0..255, sticks with up
-// positive. From ViceHook's getPadState when it has one (XInput pads, and under larp the pads larp reads through
+// positive. From ViceHook's getPadState when it has one (XInput pads, and under emulator B the pads emulator B reads through
 // SDL, PlayStation pads included), else from XInput. False without a pad.
 struct Pad { WORD buttons; BYTE leftTrigger, rightTrigger; SHORT lx, ly, rx, ry; };
 bool padState(Pad* out);
@@ -213,7 +213,7 @@ struct Settings {
     bool showLogo = true;
     float textNudge = 0.0f;
     bool experimental = true;   // allow features built on unverified natives
-    bool cleanMode = false;     // clean recording: hide all Kerosene drawing and notifications
+    bool cleanMode = false;     // clean recording: hide all Bogdy Menu drawing and notifications
     bool showHints = true;      // footer key hints
     int keys[4] = {0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
     // Bogdy Menu
@@ -225,8 +225,8 @@ struct Settings {
 extern Settings settings;
 
 // Hotkeys, set in Menu Settings > Hotkeys or settings.ini (menu_key, clean_key, ghost_key, noclip_key: a key name such as F6,
-// or auto). Automatic: F7 / F8 / F9 / F11, but F6 / F10 / F9 / F11 under darner, which uses F1-F3, F7 and F8 itself,
-// and F7 / F8 / F6 / F11 under larp, which uses F9 and F10.
+// or auto). Automatic: F7 / F8 / F9 / F11, but F6 / F10 / F9 / F11 under emulator A, which uses F1-F3, F7 and F8 itself,
+// and F7 / F8 / F6 / F11 under emulator B, which uses F9 and F10.
 enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, Count };
 int hotkey(Hotkey h);                       // the key in effect
 int autoHotkey(Hotkey h);                   // the automatic key on this emulator
@@ -235,15 +235,15 @@ const char* hotkeyIniKey(Hotkey h);         // "menu_key"
 std::string keyName(int vk);                // "F6", "Page Up"; "" for a key that can't be a hotkey
 int keyFromName(const std::string& name);   // keyName's inverse (case ignored; also 0x75); 0 if unknown
 bool reservedKey(int vk, std::string* who); // used by the emulator or ViceHook: who says by what
-enum class Layer : uint8_t { Victory, Darner, Larp, Bogdy };  // Bogdy: the VIctory-AMD engine (victory-amd.exe, bogdy*.exe)
+enum class Layer : uint8_t { Victory, EmuA, EmuB, Bogdy };  // Bogdy: the VIctory-AMD engine (victory-amd.exe, bogdy*.exe)
 Layer layer();                              // the layer the game runs in, by its program's name
-bool underDarner();                         // the game runs in darner (not VIctory)
-const char* layerName();                    // "VIctory", "darner", "larp (CNF)", "VIctory-AMD (Bogdy)"
+bool underEmuA();                         // the game runs in emulator A (not VIctory)
+const char* layerName();                    // "VIctory", "emulator A", "emulator B (CNF)", "VIctory-AMD (Bogdy)"
 // The next key pressed goes to `done` (0: Esc, cancelled), not to the menu. Runs on the UI fiber.
 void captureKey(std::function<void(int)> done);
 bool capturingKey();
 // Themes: the built-in ones (kAccentNames, by settings.accent 0..kAccentCount-1), then every
-// Kerosene\themes\*.ini file, in name order. settings.accent indexes this combined list.
+// Bogdy Menu\themes\*.ini file, in name order. settings.accent indexes this combined list.
 std::vector<std::string> themeNames();
 int themeCount();
 std::string themeFile(int idx);           // "" for a built-in theme

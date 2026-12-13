@@ -5,6 +5,7 @@
 
 #include "cinema_math.h"
 #include "remote_core.h"
+#include "input_core.h"
 
 static int g_pass = 0, g_fail = 0;
 #define CHECK(x) \
@@ -106,6 +107,61 @@ int main() {
     CHECK(near_(cinemath::sample({}, 0.7f).fov, 60));
     CHECK(near_(cinemath::sample(p, -3).x, 0) && near_(cinemath::sample(p, 9).y, 10));
 
+    // ---- input edges (issues #162 and #165) ----
+    {
+        using inputcore::KeyEdge;
+        CHECK(inputcore::windowClosePress(true, true, false));
+        CHECK(!inputcore::windowClosePress(true, false, false));
+        CHECK(!inputcore::windowClosePress(false, true, false));
+        CHECK(!inputcore::windowClosePress(true, true, true));
+        using inputcore::kKey;
+        using inputcore::kPad;
+        // should_count_one_press_when_two_sources_report_the_same_pad_press
+        KeyEdge a;
+        CHECK(a.onHandler(false, false, 1.000, kPad));   // XInput copy: press
+        CHECK(!a.onHandler(false, false, 1.020, kPad));  // SDL copy of the same press: not a press
+        CHECK(a.consume() && !a.consume());
+        // should_not_count_auto_repeat_as_a_press
+        KeyEdge k;
+        CHECK(k.onHandler(false, false, 2.0, kKey));
+        CHECK(!k.onHandler(false, true, 2.5, kKey) && !k.onHandler(false, true, 2.53, kKey));
+        CHECK(k.consume() && !k.consume());
+        // should_ignore_a_late_second_source_after_the_first_released
+        KeyEdge l;
+        CHECK(l.onHandler(false, false, 3.000, kPad));
+        l.onHandler(true, false, 3.080, kPad);
+        CHECK(!l.down());
+        CHECK(!l.onHandler(false, false, 3.100, kPad));  // 20 ms after release, 100 ms after press
+        CHECK(l.consume() && !l.consume());
+        // should_count_two_presses_when_a_button_is_tapped_twice_normally
+        KeyEdge t;
+        CHECK(t.onHandler(false, false, 4.0, kPad));
+        t.onHandler(true, false, 4.1, kPad);
+        CHECK(t.onHandler(false, false, 4.3, kPad));
+        CHECK(t.presses == 2);
+        // should_count_a_fast_typists_double_letter_on_the_keyboard
+        KeyEdge d;
+        CHECK(d.onHandler(false, false, 5.00, kKey));
+        d.onHandler(true, false, 5.04, kKey);
+        CHECK(d.onHandler(false, false, 5.08, kKey));
+        CHECK(d.presses == 2);
+        // should_merge_poll_and_handler_into_one_press
+        KeyEdge m;
+        CHECK(m.onPoll(true, 6.0));
+        CHECK(!m.onHandler(false, false, 6.01, kPad));
+        CHECK(!m.onPoll(true, 6.04) && m.down());
+        m.onHandler(true, false, 6.1, kPad);
+        CHECK(m.down());  // the poll still holds it
+        m.onPoll(false, 6.12);
+        CHECK(!m.down());
+        CHECK(m.consume() && !m.consume());
+        // should_see_a_pad_press_from_the_poll_alone_when_the_handler_reports_nothing (#165)
+        KeyEdge p;
+        CHECK(p.onPoll(true, 7.0) && p.consume());
+        CHECK(!p.onPoll(true, 7.05) && !p.consume());  // held: no new press
+        p.onPoll(false, 7.2);
+        CHECK(p.onPoll(true, 7.4) && p.consume());
+    }
     std::printf("unit: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

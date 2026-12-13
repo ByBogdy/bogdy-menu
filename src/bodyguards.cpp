@@ -1,4 +1,4 @@
-// Kerosene - Bodyguards: armed peds that follow you, ride with you and fight for you.
+// Bogdy Menu - Bodyguards: armed peds that follow you, ride with you and fight for you.
 //
 // Built on the engine (engine.h), not on the hook: no natives, no hook types, no build numbers here.
 //
@@ -119,7 +119,7 @@ void save() {
     util::Ini ini;
     ini.load(util::dataDir() + L"state.ini");
     ini.set("bodyguards", v);
-    ini.save(util::dataDir() + L"state.ini", "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + L"state.ini", "# Bogdy Menu runtime state (used to recover after a hot reload)\n");
 }
 
 bool isGuard(const Handle& e) {

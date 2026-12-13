@@ -31,7 +31,7 @@ ES = {
     "B: Back": "B: Atrás",
     "RB+Left: Close": "RB+Izq: Cerrar",
     "Type, Enter to save, Esc to cancel": "Escribe, Enter guarda, Esc cancela",
-    "based on Kerosene": "basado en Kerosene",
+    "credits: NOTICE": "créditos: NOTICE",
     "Press a key...": "Pulsa una tecla...",
     "bound": "enlazada",
     "MISSING": "FALTA",
@@ -508,12 +508,9 @@ ES = {
     "On a pad the menu opens with RB + d-pad left (R1 + left on PlayStation). Not changeable.":
         "Con mando el menú se abre con RB + cruceta izquierda (R1 + izquierda en PlayStation). No se puede cambiar.",
     "Menu language. Auto follows Windows (or the launcher's language).": "Idioma del menú. Auto sigue a Windows (o al idioma del launcher).",
-    "The Kerosene release this build is based on: github.com/ACDevkit/Kerosene (MIT).":
-        "La versión de Kerosene en la que se basa: github.com/ACDevkit/Kerosene (MIT).",
     "The emulator the game runs in, and its version when the program has one.": "El emulador donde corre el juego y su versión si el programa la tiene.",
     "Which key does what in the game, the engine and this menu.": "Qué hace cada tecla en el juego, el motor y este menú.",
     "Gamepad navigation options.": "Opciones para moverse con el mando.",
-    "Kerosene, ViceHook, MinHook, NativeDB: authors and licences.": "Kerosene, ViceHook, MinHook, NativeDB: autores y licencias.",
     "This menu. Change it in Menu Settings > Hotkeys.": "Este menú. Se cambia en Ajustes del menú > Teclas rápidas.",
     "Hides everything this menu draws while it is closed.": "Oculta todo lo que dibuja este menú mientras está cerrado.",
     "Frozen, invisible, ignored, freecam.": "Congelado, invisible, ignorado, cámara libre.",
@@ -529,8 +526,8 @@ ES = {
         "Cuánto debe moverse el stick para contar (evita que el menú baje solo por drift).",
     "Ignore a d-pad press the pad no longer reports (fixes a menu that keeps scrolling down by itself).":
         "Ignora una pulsación de cruceta que el mando ya no marca (arregla un menú que baja solo).",
-    "Full texts: the licenses folder of the zip, and CREDITS.md at github.com/ByBogdy/bogdy-menu.":
-        "Textos completos: la carpeta licenses del zip y CREDITS.md en github.com/ByBogdy/bogdy-menu.",
+    "Full texts: the licenses folder of the zip, and NOTICE at github.com/ByBogdy/bogdy-menu.":
+        "Textos completos: la carpeta licenses del zip y NOTICE en github.com/ByBogdy/bogdy-menu.",
     "Open the menu, go to any row and press Tab to pin it here.": "Abre el menú, ve a cualquier fila y pulsa Tab para fijarla aquí.",
     "Nothing found. Pages you haven't opened yet (long lists) are only searched once opened.":
         "No se encontró nada. Las páginas que aún no abriste (listas largas) solo se buscan después de abrirlas.",
@@ -591,8 +588,8 @@ ES = {
     "Hotkeys reset: %s / %s / %s / %s": "Teclas restablecidas: %s / %s / %s / %s",
     "Bogdy Menu self test: %d passed, %d failed (ViceHook.log)": "Autoprueba de Bogdy Menu: %d bien, %d mal (ViceHook.log)",
     "Bogdy Menu unloaded": "Bogdy Menu descargado",
-    "Bogdy Menu v%s ready (based on Kerosene by ACDevkit): %s opens the menu (pad: RB + d-pad left)":
-        "Bogdy Menu v%s listo (basado en Kerosene de ACDevkit): %s abre el menú (mando: RB + cruceta izquierda)",
+    "Bogdy Menu v%s ready: %s opens the menu (pad: RB + d-pad left)":
+        "Bogdy Menu v%s listo: %s abre el menú (mando: RB + cruceta izquierda)",
     "Bogdy Menu v%s: untested game build %u (made for %s)": "Bogdy Menu v%s: versión del juego no probada %u (hecho para %s)",
     "Max performance": "Máximo rendimiento",
     "Menu UI reset": "Interfaz del menú restablecida",
@@ -643,7 +640,7 @@ ES = {
     "Your ped died: back to your story character": "Tu peatón murió: vuelves a tu personaje de la historia",
     "Pinned to Favourites: %s": "Fijado en Favoritos: %s",
     "Removed from Favourites: %s": "Quitado de Favoritos: %s",
-    "Close the engine menu (F1) first": "Cierra antes el menú del motor (F1)",
+    "Close the engine menu (F10) first": "Cierra antes el menú del motor (F10)",
     "Scenes": "Escenas",
     "Cinema Camera": "Cámara de cine",
     "Phone Remote": "Mando móvil",

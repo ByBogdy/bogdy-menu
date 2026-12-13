@@ -1,4 +1,4 @@
-// Kerosene simulator: runs the real plugin source against a fake GTA VI + ViceHook on Linux.
+// Bogdy Menu simulator: runs the real plugin source against a fake GTA VI + ViceHook on Linux.
 // Fibers are ucontext coroutines scheduled once per frame like ViceHook's tick; keys arrive through
 // the registered keyboard handler; every native call is checked against the NativeDB cell count.
 #include <ucontext.h>
@@ -16,7 +16,7 @@
 #include "native_db.inc"
 
 double g_simTime = 100.0;
-static std::string g_root = getenv("KEROSENE_SIM_ROOT") ? getenv("KEROSENE_SIM_ROOT") : "run/";
+static std::string g_root = getenv("MENU_SIM_ROOT") ? getenv("MENU_SIM_ROOT") : "run/";
 std::string simPath(const wchar_t* w) {
     std::string s;
     for (; *w; ++w) s += (*w == L'\\') ? '/' : char(*w);

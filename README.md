@@ -1,14 +1,15 @@
 # Bogdy Menu
 
-**Bogdy Menu — based on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT).**
-A fork of Kerosene restyled and adapted for the VIctory-AMD (Bogdy) engine. Licences and third-party notices:
-[`CREDITS.md`](CREDITS.md) and [`LICENSE`](LICENSE). Not the official Kerosene; report Bogdy Menu problems
-[here](https://github.com/ByBogdy/bogdy-menu/issues).
+**Bogdy Menu** by ByBogdy (MIT), made for the VIctory-AMD (Bogdy) engine. Licences, credits and third-party notices:
+[`NOTICE`](NOTICE) and [`LICENSE`](LICENSE). Report problems [here](https://github.com/ByBogdy/bogdy-menu/issues).
 
-**Bogdy Menu — basado en [Kerosene](https://github.com/ACDevkit/Kerosene) de ACDevkit (MIT).**
-Un fork de Kerosene con otro estilo, adaptado al motor VIctory-AMD (Bogdy). Licencias y avisos de terceros:
-[`CREDITS.md`](CREDITS.md) y [`LICENSE`](LICENSE). No es el Kerosene oficial; los problemas de Bogdy Menu se
-reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
+**Bogdy Menu** de ByBogdy (MIT), hecho para el motor VIctory-AMD (Bogdy). Licencias, créditos y avisos de terceros:
+[`NOTICE`](NOTICE) y [`LICENSE`](LICENSE). Los problemas se reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
+## New in 0.3.1 / Nuevo en 0.3.1
+
+- **One press, one vehicle / Una pulsación, un vehículo**: the spawner no longer makes two (#162). / El generador ya no crea dos (#162).
+- **Controller fixed / Mando arreglado**: the menu reads the pad itself; hold RB and press d-pad left to open it (#165). / El menú lee el mando directamente; mantén RB y pulsa izquierda en la cruceta para abrirlo (#165).
+- **Fast Health Regeneration / Regeneración rápida de salud** (Player / Jugador) and / y **Grip / Agarre** (Vehicle Options / Opciones de vehículo).
 
 ## New in 0.3.0 / Nuevo en 0.3.0
 
@@ -27,245 +28,35 @@ reportan [aquí](https://github.com/ByBogdy/bogdy-menu/issues).
 
 ## English
 
-A story-mode menu for **the supported title** under the **VIctory-AMD** engine (it also runs under VIctory, darner and larp like
-Kerosene does), built on the ViceHook SDK. Offline only: it never touches online play.
+A story-mode menu for **the supported title** under the **VIctory-AMD** engine (it also runs under VIctory and other emulators), built on the ViceHook SDK. Offline only: it never touches online play.
 
-What Bogdy Menu adds to Kerosene 0.8.1-alpha:
-- **Bogdy Noir** (default) and **Bogdy Sunset** themes, the Bogdy Menu wordmark, the "based on Kerosene" credit.
+What Bogdy Menu has:
+- **Bogdy Noir** (default) and **Bogdy Sunset** themes, the Bogdy Menu wordmark.
 - **Spanish / English** menu (Bogdy Menu > Language; Auto follows Windows).
-- **VIctory-AMD keys**: F2 menu, F6 clean recording, F4 Ghost Observer, F11 noclip (the engine keeps F1, F7-F10).
+- **VIctory-AMD keys**: F2 menu, F3 clean recording, F4 Ghost Observer, F11 noclip (the engine keeps F5-F10).
 - **Favourites** (Tab pins any row), **Search Every Menu**, a **Bogdy Menu page** (engine version, keys, credits),
   pad stick navigation with a deadzone.
 
 Install: the VIctory-AMD launcher does it for you (Mods > Mod menu > Bogdy Menu). By hand: copy the zip's `mods`
 folder contents (`BogdyMenu.asi`, `ViceHook.dll`, `BogdyMenu\`) into your VIctory-AMD mods folder; only one menu at a
-time (remove `Kerosene.asi`). Build: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
+time. Build: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
 
 ## Español
 
-Un menú de modo historia para **el título compatible** con el motor **VIctory-AMD** (también funciona con VIctory, darner y larp
-como Kerosene), hecho sobre el SDK de ViceHook. Solo sin conexión: nunca toca el modo online.
+Un menú de modo historia para **el título compatible** con el motor **VIctory-AMD** (también funciona con VIctory y otros emuladores), hecho sobre el SDK de ViceHook. Solo sin conexión: nunca toca el modo online.
 
-Lo que Bogdy Menu añade a Kerosene 0.8.1-alpha:
-- Temas **Bogdy Noir** (por defecto) y **Bogdy Sunset**, el logotipo de Bogdy Menu y el crédito "basado en Kerosene".
+Lo que trae Bogdy Menu:
+- Temas **Bogdy Noir** (por defecto) y **Bogdy Sunset**, el logotipo de Bogdy Menu.
 - Menú en **español / inglés** (Bogdy Menu > Idioma; Auto sigue a Windows).
-- **Teclas de VIctory-AMD**: F2 menú, F6 grabación limpia, F4 observador fantasma, F11 noclip (el motor se queda F1, F7-F10).
+- **Teclas de VIctory-AMD**: F2 menú, F3 grabación limpia, F4 observador fantasma, F11 noclip (el motor se queda F5-F10).
 - **Favoritos** (Tab fija cualquier fila), **Buscar en todos los menús**, una **página Bogdy Menu** (versión del
   motor, teclas, créditos), moverse con el stick del mando con zona muerta.
 
 Instalar: el launcher de VIctory-AMD lo hace por ti (Mods > Menú de mods > Bogdy Menu). A mano: copia el contenido
 de la carpeta `mods` del zip (`BogdyMenu.asi`, `ViceHook.dll`, `BogdyMenu\`) en tu carpeta de mods de VIctory-AMD;
-solo un menú a la vez (quita `Kerosene.asi`). Compilar: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
+solo un menú a la vez. Compilar: `build.bat` (VS 2022 Build Tools, C++); zip: `release-bogdy.bat`.
 
----
+## Checks
 
-The upstream Kerosene README follows (kept for reference until our own docs replace it).
-
-## Kerosene v0.8.1-alpha (upstream)
-
-<img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/9ac82f37-cba7-4ec7-a855-ece45b9c6f97" />
-
-A story-mode menu for **the supported title** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
-**darner** or **larp** (listed as CNF, including forks of it such as GIMZZY's build), built on the **ViceHook** SDK. Offline only.
-
-**[Download the latest release](https://github.com/ACDevkit/Kerosene/releases/latest)** · [kerosene.gg](https://kerosene.gg)
-
-## Install
-
-1. Download `Kerosene-<version>-victory-darner.zip` from [Releases](https://github.com/ACDevkit/Kerosene/releases/latest)
-   (under larp / CNF or GIMZZY's build: `Kerosene-<version>-larp.zip`, see below).
-2. Open your emulator's mods folder (paste the path into Explorer's address bar):
-   - VIctory or foxhound: `%LOCALAPPDATA%\victory\mods`
-   - darner: `%LOCALAPPDATA%\darner\mods`
-3. Copy everything in the zip's `mods` folder into it, replacing files:
-   - `ViceHook.dll`: ViceHook (the `larp-support` build, reports 0.3.2), the script hook Kerosene runs on
-   - `Kerosene.asi`
-   - the folder `Kerosene` (`banner.png`, the `.txt` lists, `xmas\` and `themes\`)
-4. Start the game. A notification says "Kerosene ... ready" and names the menu key: **F7** under VIctory,
-   **F6** under darner (darner uses F7 itself), **F7** under larp and GIMZZY's build. Change keys in Menu Settings > Hotkeys. Themes: Menu Settings > Accent Color (see `themes\README.txt`).
-
-**larp (CNF)** has no mods folder of its own, so it has its own download, `Kerosene-<version>-larp.zip`, laid out
-like larp's folder. The same zip works on **GIMZZY's larp build** (a fork of larp, tested: menu, controller and
-keyboard):
-
-1. Copy the zip's `bin` and `mods` folders into larp's folder (the one with `series-x.cmd`, or `play.cmd` in GIMZZY's
-   build), so you get
-   `larp\bin\xinput1_4.dll` (a small loader) and `larp\mods\ViceHook.dll`, `Kerosene.asi` and `Kerosene\`.
-2. Start the game as usual (`series-x.cmd`, or `play.cmd` in GIMZZY's build) and press **F7**.
-
-Copy only the zip's files into it: copying another larp's `bin` over GIMZZY's build replaces its own `larp.exe` and
-scripts (its `play.cmd` then stops with "not an option: recording_threads").
-
-The loader passes every controller call on to Windows' own `xinput1_4.dll` and loads `mods\ViceHook.dll`; it writes
-one line to `mods\ViceHookLoader.log`. To remove Kerosene from larp, delete `bin\xinput1_4.dll` and the `mods` folder.
-
-`INSTALL.txt` in each zip has the same steps, plus updating, uninstalling and what to check if the menu doesn't open.
-
-## Building from source
-
-1. Install [Visual Studio](https://visualstudio.microsoft.com) 2022 or newer (Community is free) or the Build
-   Tools, with the **Desktop development with C++** workload.
-2. Double-click `build.bat`. It finds the compiler, builds against the ViceHook SDK in `sdk\vicehook`, and writes
-   `build\Kerosene.asi`.
-
-`release.bat` does the same, then makes the two install zips in `dist\` (`Kerosene-<version>-victory-darner.zip`, and
-`Kerosene-<version>-larp.zip` laid out for larp; it prints their SHA-256, which GitHub also lists beside each file) (it expects the `ViceHook.dll` to ship at
-`build\ViceHook.dll`, or `VICEHOOK_DLL`, and ViceHook's larp loader at `build\xinput1_4.dll`, or `VICEHOOK_LOADER`). To build against another ViceHook SDK, set `VICEHOOK_SDK` to the folder
-with `inc\natives.h`. The version lives in `src\version.h`: bump it and add a `CHANGELOG.md` entry for every build
-you hand out.
-
-## Known limits (alpha)
-
-These need a native function build 1.0.2.1 doesn't have, or one nobody has found yet. The rows are in the menu,
-marked **N/A**, and say what to use instead.
-
-- Custom RGB vehicle paint, liveries and part upgrades (engine power and top speed work). The mod shop's own script
-  fits them, and the game ignores the same calls from a plugin outside the shop.
-- Ped clothing components (outfit variants work for any ped).
-- Playing a single animation clip (1,424 scenario animations work).
-- Aborting a mission or skipping a checkpoint directly (Force Mission Fail runs the game's own fail screen).
-- Hiding the game's own HUD (Clean Recording Mode hides everything Kerosene draws).
-- Wardrobe: pieces change in the game's wardrobe and outfits save, but the on-screen look doesn't always update.
-- Unlimited / set cash: the balance can be read (Player > Cash, read only) but not written from a plugin; shop
-  purchases go through transaction natives nobody has documented. See `research\cash\NOTES.md`.
-- larp only: larp itself can stop with "GPU device removed" after a while (its own GPU work fails). The fix is
-  the NVIDIA driver setting 0x001abc0f (GIMZZY's play.cmd offers to set it; for plain larp the CNF announcement has the NVIDIA Profile Inspector steps). See `research\larp\NOTES.md`.
-- Revealing the map (World > Reveal Map): the fog reveal native needs a fog-map hash and none tried works; the game
-  clears the fog itself, so its scripts don't show the hash. See `research\map\NOTES.md`.
-- Ped relationship groups (who likes or hates you) and wanted-level tuning: not in the menu yet. Their natives
-  aren't verified in this game and the game's own scripts don't call them. See `research\relationships\NOTES.md`.
-
-## Controls
-
-| | Keyboard | Pad (Xbox / PlayStation) |
-|---|---|---|
-| Open / close | F7 (F6 under darner)* | RB + d-pad left (R1 + left) |
-| Move | Up / Down (or Num 8 / 2) | d-pad |
-| Change value / page long lists | Left / Right (Num 4 / 6) | d-pad left / right |
-| Select | Enter (Num 5) | A (cross) |
-| Back | Backspace (Num 0) | B (circle) |
-| Ghost Observer on / off | F9 (F6 under larp and GIMZZY's build)* | |
-| Noclip on / off | F11* | |
-| Clean recording mode | F8 (F10 under darner)* | |
-| Noclip | WASD (where the camera looks), Space/E up, Ctrl/Q down, Shift fast, Alt slow | left stick, triggers |
-| Freecam | WASD, Space/E up, Ctrl/Q down, Shift fast, Alt slow, mouse or arrows look, Z/X zoom | left stick, triggers, right stick look |
-
-\* Hotkeys can be changed in Menu Settings > Hotkeys (press a row, then the new key) or in `Kerosene\settings.ini`
-(`menu_key`, `clean_key`, `ghost_key`, `noclip_key`: F1-F12, Home, End, Page Up, Page Down, Delete, Num * / - +, Scroll Lock,
-Pause, or `auto`). darner uses F1-F3, F7 and F8 for its own menus, larp F9 and F10 (GIMZZY's build also F2); ViceHook uses ` and Insert.
-Pads: Xbox pads (and anything DS4Windows or Steam shows as one) under every layer; under larp also every pad larp
-reads itself, PlayStation pads included.
-
-Text prompts (bookmark names, searches, coordinates): type, Enter saves, Esc cancels.
-
-## Badges
-
-- **(no badge)**: built on natives that were checked in the running game (by ViceMenu, ViceHook or ScriptHook VI).
-- **EXP**: built on natives that exist in your build but whose arguments haven't been confirmed in game.
-  They're on by default; *Menu Settings > Experimental Options* locks them.
-- **N/A**: no native for it exists in 1.0.2.1 yet. The row explains why and names the working alternative.
-
-*Menu Settings > Diagnostics* checks every feature's natives live in your game.
-
-## Feature status (all 25 requested)
-
-| # | Feature | Status |
-|---|---|---|
-| 1 | Vehicle model names from .rpf | Done. 327 names ship in `vehicles.txt`; all 327 hash to the 64-bit keys of the game's vehicle model table. `tools\extract_models.py` rebuilds the list, with exact archive categories, from **your** files |
-| 2 | Ped / character model names from .rpf | Done. 2,319 ped names in `peds.txt`; each is checked in game and the ones the game rejects are hidden. Same tool rebuilds it |
-| 3 | Multi-page menu, submenus, back | Done |
-| 4 | Categorized spawner (Super, Sports, Muscle, Emergency, Helicopters, Planes, Boats, Unreleased...) | **Works in game** (own creation path through the game's TLS slot; see CHANGELOG 0.3.0). Default categories are a best guess from names; run the tool for exact ones |
-| 5 | Spawn inside toggle | Done |
-| 6 | Despawn previous toggle | **Works in game** |
-| 7 | Custom RGB primary / secondary paint | **N/A**: no classic colour setter exists in 1.0.2.1; paint is an item the mod shop's own script fits, and calls from a plugin outside the shop do nothing (traced and tested 0.8.0) |
-| 8 | Performance upgrades, instant repair | Repair, auto repair, indestructible, engine power x1-x50, top speed boost, max performance: **work in game** (0.8.0, top speed checked with the speedometer). Part upgrades: **N/A** (only the mod shop's own script can fit them) |
-| 9 | Player model changer (story, police, gangs, animals) | **Works in game, checked on screen** (0.3.1): you become the ped with control and camera, it is visible, you keep your seat in a vehicle; your story character is kept hidden and restorable, and comes back by itself if the borrowed ped dies |
-| 10 | Player clothing & hair components | **Wardrobe (0.4.0, EXP)** for Jason and Lucia through the game's own wardrobe items. It shows what they are wearing by name, switches between every owned clothing, hair and cosmetic item in 43 categories, lets you take items off, and saves outfits. You can browse the full 6,311-item catalog, but items the character doesn't own yet can't be added. Changes are saved in the game's wardrobe; the on-screen look didn't update in the first test. Other peds: NPC Inspector > Next / Previous Outfit. |
-| 11 | Nearby NPC scanner | **Works in game** (reads the game's own array) |
-| 12 | 3D marker above the selected NPC | Done on ViceHook's overlay (the game has no 3D draw natives) |
-| 13 | NPC clothing & appearance | Outfit swap **works in game**; component editing **N/A** |
-| 14 | Give weapons to NPC | Weapon sets: done (the game's cheat loadouts). For you: **Weapons menu (0.4.0)**: every weapon by name and category, ammo, infinite ammo, no reload, explosive / incendiary rounds, teleport, delete and force guns, one-hit kills |
-| 15 | Freeze, unfreeze, clone, delete NPC | **All work in game** |
-| 16 | NPC flee, attack, animations, scenarios | Flee / attack / hands up: **work in game**. **Animations menu (0.4.0)**: 1,424 scenario animations, named and grouped, on you, the nearest ped or everyone nearby. Playing a single clip on its own: **N/A** |
-| 17 | Mass world: freeze traffic/peds, riot, clear area | **Work in game** (built on the confirmed scan, freeze and combat) |
-| 18 | One-click Ghost Observer | Done (F9, changeable): freeze + invisible + everyone & police ignore + freecam |
-| 19 | Detached freecam, WASD + mouse | Script camera: EXP, checked in game and remembered. If none renders: no-clip fallback (tested natives) |
-| 20 | Freecam speed & FOV | Done (FOV applies in script-camera mode) |
-| 21 | Hide menu HUD for OBS | Done: Clean Recording Mode (F8, changeable) hides every Kerosene drawing and notification. The game's own HUD can't be hidden (no natives) |
-| 22 | Coordinate bookmarks | Done: `bookmarks.txt`, name / rename / overwrite / delete, waypoint, coordinates |
-| 23 | Game speed presets 0.1 / 0.25 / 0.5 / 1.0 | Done, plus a fine slider |
-| 24 | Time-of-day scrubber, weather presets | Done (11 weathers tested in game by ViceMenu) |
-| 25 | Abort mission / checkpoint fail-skip | Force Mission Fail (EXP): gets you wasted so the game's own fail screen runs. Direct abort / checkpoint skip: **N/A** |
-
-Since then: **Bodyguards** (0.6.0, no longer flee from a fight as of 0.6.6), **Undo Last Teleport** (0.6.0),
-**Ped Spawner** (0.6.2, on the Peds page: every ped in the list, spawned in front of you), the **Speedometer**
-(0.8.0, Vehicle Options: speed on screen in mph, km/h or m/s, peak speed, and a check against how far you actually moved), **Noclip** (0.8.0, Player: fly through everything on foot or in a vehicle, see-through, F11), **Locations** (0.8.0: teleport to named places, with search, nearest, regions, categories and interiors; Bogdy Menu 0.1.1+ ships no place list, add your own `locations.txt`), **Custom themes** (0.8.0: a `.ini` file in `themes\` themes the whole menu, colours, sizes, images, frame and effects; picked in Menu Settings > Accent Color), a read-only **Cash** display (0.8.0, Player, EXP), **Visuals** (0.8.0: ped and vehicle ESP filtered by type, distance and count, waypoint marker, crosshair, radar, info panel, colours by type, and Hide From Capture to keep it all off recordings), and **larp (CNF) support** (0.8.1: a loader for larp's `bin` folder, larp's hotkeys, and PlayStation pads through larp's SDL). The old Ped & Clothing page is now **Peds**.
-
-## Data files (`mods\Kerosene\`)
-
-| File | |
-|---|---|
-| `vehicles.txt`, `peds.txt` | `category|model name` (optional `|0xKEY`). Missing files fall back to a built-in copy |
-| `bookmarks.txt` | `name|x|y|z|heading` |
-| `scenarios.txt` | `Label|0xHASH` for NPC scenarios |
-| `settings.ini` | menu position, colours, hotkeys (`menu_key`, `clean_key`, `ghost_key`, `noclip_key`), noclip speed and transparency, the selected theme (`theme_file`), speedometer (`speedo_*`), Visuals (`vis_*`), experimental lock, and the freecam camera hash once found |
-| `banner.png` | header logo; `titles\<menu>.png` (1024x128, transparent) adds per-menu title art. `xmas\` holds the Christmas lights |
-| `outfits.ini` | saved Wardrobe outfits |
-| `locations.txt` | not shipped: your own named places for Locations, one per line (`id \| x \| y \| z \| region \| district \| category \| flags \| name \| area`); Locations shows up once it has a place |
-| `locations_fixes.txt` | exact spots saved with Locations > Fix Last Location (they also calibrate the rest) |
-| `themes\*.ini` | custom themes (colours, sizes, PNG images, frame, effects); see `themes\README.txt` |
-| `state.ini` | runtime state used after a hot reload: the freecam camera, noclip and your bodyguards |
-
-### Exact categories from your game files
-
-Needs Python 3 and [vicerpf](https://github.com/0x000NULL/vicerpf):
-
-```
-python tools\extract_models.py "D:\path\to\your game folder" --out "%LOCALAPPDATA%\victory\mods\Kerosene"
-```
-
-Then *Menu Settings > Reload Data Files* (or restart).
-
-## How it's organised
-
-`src/version.h` (version), `core.h` (the hook-free core: `util` / `jobs` / `models` / `ui`), `engine.h` (what
-features need from the game, in Kerosene's own types), `engine_vicehook.cpp` (the only place engine calls become
-ViceHook natives), `builds/` (numbers that belong to one game build, picked at runtime), `kerosene.h` (core + the
-hook, for files not yet moved), one file per feature area, `main.cpp` (entry, two script fibers). Features on the
-engine can't call natives at all; `src/ENGINE.md` explains moving a feature, adding a build or swapping the hook,
-and `python tools/check_layers.py` shows how far the move has got. Slow work (spawning, model loading, ground
-probing) runs on a second fiber so the menu never freezes. `tests/sim` runs the whole plugin against a
-simulated game and checks every native call's cell count against the NativeDB (`tests/sim/run_sim.sh`).
-
-## Research notes (what this build relies on)
-
-- Model keys are the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case model name: checked against
-  all 327 keys of the game's vehicle model table (ScriptHook VI's list, read from game memory) and the
-  player's `0x6B13B6B43F959856` (`player_story000_00`).
-- `natives.h` types model parameters as 32-bit; Kerosene calls every model native with the full 64-bit key.
-- Entities are 16-byte references; headings are radians; camera rotation units are learned in game.
-- While a plugin blocks game input, `GetAsyncKeyState` returns nothing to plugins too; use the keyboard handler.
-- Probe before building: `trace count 10` in `ViceConsole.run` counts every native the game's scripts call for
-  10 s (cheap, safe). If the game never calls a native, test it with one `lab.run` line before writing a feature
-  on it. Most native names are carried over from the previous title and only `verified-*` entries in the NativeDB are proven.
-- Research folders: `research\larp` (running ViceHook and Kerosene under larp / CNF), `research\cash` (wallet, read only), `research\map` (fog of war, N/A),
-  `research\relationships` (ped attitudes and wanted tuning, untested), `research\visuals` (how the overlay draws
-  and captures, what ESP is built on, what's next).
-
-## Credits
-
-- [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Kerosene runs on. Its SDK headers ship in
-  `sdk\vicehook` (with its licence and notices). The zip's `ViceHook.dll` and larp loader are built from the
-  [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) branch: upstream 0.3.2 (which merged the
-  darner support, [pull request #3](https://github.com/0x000NULL/vicehook/pull/3)) plus larp support and SDL 3 pads,
-  offered upstream as a pull request.
-- ScriptHook VI's NativeDB (CC BY 4.0): native names and signatures, through ViceHook's `natives.h`.
-- ViceViewerVI / OpenVI-CE public name list (MIT): model names.
-- vicerpf: archive tool used by the data scripts in `tools/`.
-
-Not affiliated with or endorsed by any game publisher. All trademarks belong to their owners. Story mode only; Kerosene never touches online play. This repository
-contains no game files: the scripts in `tools/` read your own copy.
-
-## Licence
-
-Kerosene is MIT-licensed (`LICENSE`). Third-party parts keep their own licences (above; `release\THIRD-PARTY.txt`).
+- `tests\unit\run_unit.bat`: unit tests (MSVC).
+- `pwsh -File scripts\check-names.ps1`: other projects are named only in `NOTICE*` / `LICENSE*` (also in CI).

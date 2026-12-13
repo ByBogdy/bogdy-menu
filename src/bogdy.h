@@ -1,5 +1,5 @@
-// Bogdy Menu - additions on top of Kerosene: language (ES/EN), the VIctory-AMD engine handshake, the Bogdy page,
-// favourites and search across every menu. Kept in its own files so upstream Kerosene merges stay cheap.
+// Bogdy Menu - additions on top of Bogdy Menu: language (ES/EN), the VIctory-AMD engine handshake, the Bogdy page,
+// favourites and search across every menu. Kept in its own files.
 #pragma once
 #include <cstdint>
 #include <string>
@@ -24,6 +24,9 @@ namespace bogdy {
 //                                           XINPUT_GAMEPAD_* buttons the menu is using, bit 31 = keyboard
 //                                           navigation keys. The engine gives the game those buttons at rest.
 bool engineMenuOpen();
+// Puts ViceHook's drawing window back over the game window when the engine's borderless
+// fullscreen left it behind (the menu then opened without showing). Cheap; call each tick.
+void keepOverlayAbove(double now);
 void holdInput(bool menuOpen);
 constexpr uint32_t kHoldKeyboard = 0x80000000u;
 

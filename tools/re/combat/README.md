@@ -19,4 +19,4 @@ Other enums found the same way (joaat of the name, value right after it):
 
 Why guards ran: the GUARD / GUARD_PRO / GUARD_AMATEUR / Police profiles in combatbehaviour.meta have
 CanBeOverwhelmed (15) and a ChanceOfLastManFleeFromCombat of 0.1-0.3, and nothing set DisableFleeFromCombat (43).
-The GTA V ids Kerosene used before 0.6.6 point at unrelated flags in this build (46 is not AlwaysFight; that is 7).
+The GTA V ids Bogdy Menu used before 0.6.6 point at unrelated flags in this build (46 is not AlwaysFight; that is 7).

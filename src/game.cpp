@@ -1,4 +1,4 @@
-// Kerosene - the game layer. Everything that touches natives in a non-obvious way lives here.
+// Bogdy Menu - the game layer. Everything that touches natives in a non-obvious way lives here.
 //
 // Facts this file relies on (sources in README "Research notes"):
 //  * Entities are 16-byte script references (two cells); "all zero" means none.
@@ -8,7 +8,7 @@
 //    by comparing the gameplay camera's rotation with the direction from the camera to the player.
 //  * Every native call is guarded by ViceHook (a fault is caught and returns zeros), so probing a native
 //    whose layout is unknown cannot crash the game, but results are always validated before use.
-#include "kerosene.h"
+#include "menu.h"
 
 namespace game {
 
@@ -105,7 +105,7 @@ static void saveOriginal() {
     ini.load(util::dataDir() + L"state.ini");
     ini.set("original_ped", g_original.valid() ? util::fmt("%016llX:%016llX", (unsigned long long)g_original.a, (unsigned long long)g_original.b) : "");
     ini.set("original_char", g_original.valid() ? util::fmt("%08X", g_originalChar) : "");
-    ini.save(util::dataDir() + L"state.ini", "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + L"state.ini", "# Bogdy Menu runtime state (used to recover after a hot reload)\n");
 }
 static void loadOriginal() {
     static bool done = false;
@@ -437,17 +437,28 @@ bool deleteEntity(Entity& e) {
 }
 
 // ---- creation ---------------------------------------------------------------------------------------
-bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out) {
+bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, bool* issued) {
     std::string why;
-    if (vspawn::vehicle(key, pos, heading, out, &why)) { show(*out); return true; }
+    bool sent = false;
+    if (issued) *issued = false;
+    if (vspawn::vehicle(key, pos, heading, out, &why, &sent)) { if (issued) *issued = true; show(*out); return true; }
+    if (sent) {
+        // The game took the create request: it may still make the vehicle. A second request (ViceHook's
+        // spawnVehicle, or the caller's retry) would make two (issue #162).
+        if (issued) *issued = true;
+        util::log("create vehicle 0x%016llX: %s; the request was sent, so no second attempt", (unsigned long long)key, why.c_str());
+        return false;
+    }
     util::log("create vehicle 0x%016llX: %s; trying ViceHook's spawnVehicle", (unsigned long long)key, why.c_str());
+    if (issued) *issued = true;  // ViceHook's call may create it even when it reports a failure
     if (!spawnVehicle(key, pos, heading, out) || !out->valid()) return false;
     show(*out);
     return true;
 }
 bool createPed(uint64_t key, Vector3 pos, float heading, Ped* out) {
     std::string why;
-    // The game's async create leaves new peds invisible until a script shows them.
+    // The game's async create leaves new peds invisible until a script shows them. Peds keep the fallback even
+    // after a sent request: the Model Changer, bodyguards and NPCs need the handle it gives (unchanged in 0.3.1).
     if (vspawn::ped(key, pos, heading, out, &why)) { show(*out); return true; }
     util::log("create ped 0x%016llX: %s; trying ViceHook's spawnPed", (unsigned long long)key, why.c_str());
     if (!spawnPed(key, pos, heading, out) || !out->valid()) return false;

@@ -1,9 +1,9 @@
-// Kerosene - Player.
+// Bogdy Menu - Player.
 //
 // Every option here uses the natives and the re-apply rhythm ViceMenu ships with (tried in game on
 // 2026-11-30): the game's own scripts set these states back, so toggles are re-applied every 500 ms
 // (move rate every frame) and switching one off applies the "off" value once.
-#include "kerosene.h"
+#include "menu.h"
 
 namespace player {
 namespace {
@@ -20,8 +20,27 @@ void heal() {
     }
 }
 
-void setWanted(int level) {
-    Ped p = game::me();
+// ---- Fast Health Regeneration (MIT; credit in NOTICE) ----------------------------------------------------------------
+// Tops the health up 1.5 s after the last hit, then 1/25 of max health every half second (empty to full in about
+// 13 s), never while dead or dying. Only the natives Heal already uses.
+constexpr double kRegenDelay = 1.5;
+constexpr int kRegenParts = 25;
+Ped g_regenPed;  // whose health was read last (a switch of character starts over)
+int g_regenHp = 0;
+double g_regenAt = 0;
+
+void regenTick(const Ped& p, double now) {  // every half second
+    const int hp = ENTITY::GET_ENTITY_HEALTH(p), max = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE);
+    if (p != g_regenPed) { g_regenPed = p; g_regenHp = hp; }
+    if (hp < g_regenHp) g_regenAt = now + kRegenDelay;  // hit since the last step: wait first
+    g_regenHp = hp;
+    if (hp <= 0 || max <= 0 || hp >= max || now < g_regenAt || PED::IS_PED_DEAD_OR_DYING(p, TRUE)) return;
+    const int next = std::min(max, hp + std::max(1, max / kRegenParts));
+    ENTITY::SET_ENTITY_HEALTH(p, next, Entity{}, FALSE, FALSE);  // as Heal does
+    g_regenHp = next;
+}
+
+void setWanted(int level) {    Ped p = game::me();
     PLAYER::CLEAR_PLAYER_WANTED_LEVEL(p);
     if (level > 0) PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL(p, level);  // only raises, hence the clear first
 }
@@ -40,7 +59,7 @@ void neverWantedChanged() {
 }  // namespace
 
 // Run Speed. Why the old slider did nothing: SET_PED_MOVE_RATE_OVERRIDE drops any value above 1.15 (its handler
-// at game+0x4BE35C0 returns early when rate > 1.15f), and Kerosene sent 1.1-3.0. In this game the player's on-foot
+// at game+0x4BE35C0 returns early when rate > 1.15f), and Bogdy Menu sent 1.1-3.0. In this game the player's on-foot
 // speed comes from the animation (root motion): SET_ENTITY_VELOCITY is overwritten the next frame and warping the
 // ped every frame stops it dead. What does move a sprinting player is a small relative forward force of type 1
 // (measured in game 2026-12-02: sprint peak 7.0 m/s -> 7.5 m/s at 0.6, 7.8 m/s at 1.0; a type-0 push of 3.0 flung
@@ -151,6 +170,7 @@ int buildMenu() {
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
         .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit.", changed(&State::noRagdoll))
         .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
+            .toggle("Fast Health Regeneration", &S.regen, "Health refills by itself 1.5 s after the last hit: empty to full in about 13 s.")
         .action("Bring Other Protagonist", "Moves the other story character in front of you.", [] {
             Ped o = PLAYER::VI_GET_SECONDARY_PLAYER_PED();
             if (!game::exists(o)) return util::notify("The other character is not available");
@@ -179,6 +199,7 @@ void tick(double now) {
     if (S.neverWanted) PLAYER::SET_MAX_WANTED_LEVEL(0);
     if (S.noRagdoll) PED::SET_PED_CAN_RAGDOLL(p, FALSE);
     if (S.stamina) PED::_RESTORE_PED_STAMINA(p, 100.f);
+    if (S.regen) regenTick(p, now);
 }
 
 }  // namespace player

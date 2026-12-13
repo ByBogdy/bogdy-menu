@@ -1,4 +1,4 @@
-# Kerosene vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the
+# Bogdy Menu vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the
 # lower-case name, computed by the plugin). Default categories are a best guess from the names;
 # run tools/extract_models.py on your game folder for the exact archive categories.
 # Optional third column overrides the key: category|name|0x0123456789ABCDEF
