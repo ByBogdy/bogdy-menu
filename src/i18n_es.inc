@@ -116,7 +116,7 @@
 {"Cleared %s", "Limpiado %s"},
 {"Clone", "Clonar"},
 {"Cloned", "Clonado"},
-{"Close the engine menu (F1) first", "Cierra antes el menú del motor (F1)"},
+{"Close the engine menu (F10) first", "Cierra antes el menú del motor (F10)"},
 {"Clothing", "Ropa"},
 {"Colours & Style", "Colores y estilo"},
 {"Control the menu from your phone: scan a QR code (home Wi-Fi).", "Controla el menú desde tu móvil: escanea un QR (wifi de casa)."},
