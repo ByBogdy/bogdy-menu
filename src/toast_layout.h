@@ -58,8 +58,8 @@ inline std::vector<std::string> wrap(const std::string& s, float maxW, float siz
 }
 
 // Palette, from the official logo's gold frame (2026-12-08). RGB only: rgba() adds the alpha.
-constexpr uint32_t kGold = 0xF2BC48u;
-constexpr uint32_t kGoldLight = 0xFFE49Cu;
+constexpr uint32_t kGold = 0xFF2D95u;
+constexpr uint32_t kGoldLight = 0xFF9CCEu;
 inline uint32_t rgba(uint32_t rgb, uint32_t a) { return (rgb << 8) | (a & 0xFFu); }
 
 // Card width in window pixels (the mod and the preview place cards with it).
@@ -95,7 +95,7 @@ inline Card card(const std::string& msg, float x, float y, float winW, float win
     const int bands = 12;
     for (int i = 0; i < bands; ++i) {  // onyx: a warm black, a touch lighter at the top
         const float t = float(i) / float(bands - 1);
-        const uint32_t r = uint32_t(17 - 13 * t), g = uint32_t(15 - 11 * t), bl = uint32_t(12 - 8 * t);
+        const uint32_t r = uint32_t(20 - 15 * t), g = uint32_t(9 - 6 * t), bl = uint32_t(17 - 12 * t);
         const float y0 = y + h * float(i) / bands, y1 = y + h * float(i + 1) / bands;
         c.rects.push_back({x, y0, w, y1 - y0, (r << 24) | (g << 16) | (bl << 8) | 0xF6u});
     }
@@ -130,9 +130,9 @@ inline Card card(const std::string& msg, float x, float y, float winW, float win
     float ty = y + padY;
     c.texts.push_back({"B O G D Y   M E N U", x + textL, ty, head, rgba(kGold, 0xFF)});
     ty += headH + gap;
-    for (const std::string& l : a) { c.texts.push_back({l, x + textL, ty, body, 0xF7F1E3FFu}); ty += lineA; }
+    for (const std::string& l : a) { c.texts.push_back({l, x + textL, ty, body, 0xF6E9F1FFu}); ty += lineA; }
     if (!b.empty()) ty += gap * 0.7f;
-    for (const std::string& l : b) { c.texts.push_back({l, x + textL, ty, detail, 0xB9AE98FFu}); ty += lineB; }
+    for (const std::string& l : b) { c.texts.push_back({l, x + textL, ty, detail, 0xC39BB0FFu}); ty += lineB; }
     return c;
 }
 

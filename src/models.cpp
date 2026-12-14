@@ -1,12 +1,14 @@
 // Bogdy Menu - vehicle and ped model lists.
 //
-// Lists come from BogdyMenu\vehicles.txt and BogdyMenu\peds.txt ("category|name" or "category|name|0xKEY"),
+// Lists come from Bogdy Menu\vehicles.txt and Bogdy Menu\peds.txt ("category|name" or "category|name|0xKEY"),
 // with a built-in copy as fallback. Each name becomes the game's 64-bit model key (util::modelKey).
 // In game, every model is checked once (IS_MODEL_A_VEHICLE / IS_MODEL_A_PED with the full key, a few per
 // frame); the menu hides models the game rejects, so the list on screen only holds models that exist in
 // your game build. Checking starts only after a known-good model passes, so a check made while the game
 // is still loading can't reject everything.
 #include "menu.h"
+
+#include <algorithm>
 
 #include "models_default.inc"
 
@@ -43,9 +45,20 @@ void addLine(Kind k, const std::string& raw) {
     if (m.name.empty()) return;
     if (parts.size() >= 3 && parts[2].size() > 2) m.key = strtoull(util::trim(parts[2]).c_str(), nullptr, 16);
     if (!m.key) m.key = util::modelKey(m.name);
-    // A model may be listed under several categories (polmav: Helicopters and Emergency).
+    if (parts.size() >= 4) {
+        // "title=" (0.11.1) is the game's English name, not a version: it's taken out, so a plain row stays plain.
+        std::string setup;
+        for (const std::string& kv : util::split(util::trim(parts[3]), ';')) {
+            const std::string t = util::trim(kv);
+            if (t.rfind("title=", 0) == 0) m.title = util::trim(t.substr(6));
+            else if (!t.empty()) setup += (setup.empty() ? "" : ";") + t;
+        }
+        m.setup = setup;
+    }
+    // A model may be listed under several categories (polmav: Helicopters and Emergency), and captured several times
+    // in different versions (a police and a plain Lowline).
     for (const Model& o : g_list[k])
-        if (o.key == m.key && o.category == m.category) return;
+        if (o.key == m.key && o.category == m.category && o.setup == m.setup) return;
     g_list[k].push_back(m);
     g_cats[k][size_t(categoryIndex(k, m.category))].items.push_back(int(g_list[k].size() - 1));
 }
@@ -56,14 +69,36 @@ void loadKind(Kind k, const wchar_t* file, const char* const (&fallback)[N]) {
     g_cats[k].clear();
     std::wstring path = util::dataDir() + file;
     std::vector<std::string> lines = util::readLines(path);
+    if (k == PEDS && !lines.empty()) {
+        // A peds.txt from before 0.10.0 has its 94 animals under one "Animals" heading, and an update that keeps the
+        // old data folder (copying only BogdyMenu.asi) would hide the 310 by class and habitat. When the file has no
+        // "Animals/<Class>/<Habitat>" line, its old Animals lines give way to the built-in ones.
+        auto starts = [](const std::string& l, const char* p) { return util::trim(l).rfind(p, 0) == 0; };
+        if (std::none_of(lines.begin(), lines.end(), [&](const std::string& l) { return starts(l, "Animals/"); })) {
+            size_t old = lines.size();
+            lines.erase(std::remove_if(lines.begin(), lines.end(), [&](const std::string& l) { return starts(l, "Animals|"); }),
+                        lines.end());
+            size_t added = 0;
+            for (const char* l : fallback)
+                if (starts(l, "Animals/")) lines.push_back(l), ++added;
+            util::log("%s is from before 0.10.0: its %zu animals replaced by the built-in %zu (copy the new peds.txt to keep this quiet)",
+                      util::toUtf8(path).c_str(), old - (lines.size() - added), added);
+        }
+    }
     if (!lines.empty()) {
         for (const std::string& l : lines) addLine(k, l);
         util::log("%s: %zu models in %zu categories", util::toUtf8(path).c_str(), g_list[k].size(), g_cats[k].size());
+    }
+    if (k == VEHICLES) {  // Add Current Vehicle to List writes here (0.9.2), so a new vehicles.txt never loses them
+        const std::vector<std::string> mine = util::readLines(util::dataDir() + L"vehicles_captured.txt");
+        for (const std::string& l : mine) addLine(k, l);
+        if (!mine.empty()) util::log("vehicles_captured.txt: %zu lines", mine.size());
     }
     if (g_list[k].empty()) {
         for (const char* l : fallback) addLine(k, l);
         util::log("%s missing or empty: using the built-in list (%zu models)", util::toUtf8(path).c_str(), g_list[k].size());
     }
+    for (const std::string& l : addons::dataLines(int(k))) addLine(k, l);  // categories of addons are "Addon: Category"
     g_next[k] = 0;
     g_checked[k] = g_accepted[k] = 0;
     g_calibrated[k] = false;
@@ -117,6 +152,16 @@ void validateSome(int budget) {
             }
         }
     }
+}
+
+std::string vehicleName(const Model& m) {
+    return i18n::name("vehicle", m.name, m.title.empty() ? prettyName(m.name) : m.title);
+}
+std::string vehicleName(uint64_t key) {
+    for (const Model& m : g_list[VEHICLES])
+        if (m.key == key && !m.title.empty()) return vehicleName(m);
+    const Model* m = find(VEHICLES, key);
+    return m ? vehicleName(*m) : std::string();
 }
 
 std::string prettyName(const std::string& name) {

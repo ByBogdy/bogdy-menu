@@ -7,7 +7,11 @@ namespace {
 constexpr int kBuiltIn = 4, kSlots = 4;
 const char* const kBuiltInNames[kBuiltIn] = {"Sunset Drive", "Night Storm", "Foggy Morning", "Quiet City"};
 const char* const kSlotNames[kSlots] = {"My Scene 1", "My Scene 2", "My Scene 3", "My Scene 4"};
-// hour, minute, weather (index in Time & Weather), traffic, peds (4 = normal), speed, clock frozen, keep weather
+const char* const kBuiltInWeather[kBuiltIn] = {"am_clear", "am_thunder_storm", "am_veryfoggy", "am_sunny"};
+// scenes.ini from Bogdy Menu 0.x kept a position in its old 11-entry weather list.
+const char* const kOldWeather[] = {"am_sunny", "am_clear", "am_highpressure", "am_mixed", "am_fog", "am_veryfoggy",
+                                   "am_heavyrain", "am_thunder_storm", "am_thunder_lightning", "am_thunder_storm", "am_hurricane"};
+// hour, minute, weather (set from kBuiltInWeather), traffic, peds (4 = normal), speed, clock frozen, keep weather
 const world::Env kBuiltInEnv[kBuiltIn] = {
     {19, 0, 1, 4, 4, 1.0f, false, true},
     {23, 30, 7, 3, 2, 1.0f, false, true},
@@ -25,7 +29,9 @@ bool readSlot(int slot, world::Env* e, std::string* outfit, int* male) {
     auto clampi = [](int v, int lo, int hi) { return std::max(lo, std::min(hi, v)); };
     e->hour = clampi(ini.geti(key(slot, "hour"), 12), 0, 23);
     e->minute = clampi(ini.geti(key(slot, "minute"), 0), 0, 59);
-    e->weather = clampi(ini.geti(key(slot, "weather"), -1), -1, 10);
+    std::string id = ini.get(key(slot, "weather_id"));
+    if (const int old = ini.geti(key(slot, "weather"), -1); id.empty() && old >= 0 && old <= 10) id = kOldWeather[old];
+    e->weather = weather::indexOf(id);
     e->traffic = clampi(ini.geti(key(slot, "traffic"), 4), 0, 6);
     e->peds = clampi(ini.geti(key(slot, "peds"), 4), 0, 6);
     e->speed = std::max(0.1f, std::min(1.f, ini.getf(key(slot, "speed"), 1.f)));
@@ -48,7 +54,10 @@ void apply(int i) {
     world::Env e;
     std::string outfit;
     int male = 1;
-    if (i < kBuiltIn) e = kBuiltInEnv[i];
+    if (i < kBuiltIn) {
+        e = kBuiltInEnv[i];
+        e.weather = weather::indexOf(kBuiltInWeather[i]);
+    }
     else if (!readSlot(i - kBuiltIn, &e, &outfit, &male)) return util::notify("%s is empty: save one first", i18n::tr(name(i)).c_str());
     world::apply(e);
     if (!outfit.empty()) wardrobe::wearOutfit(male, outfit, name(i));
@@ -63,7 +72,8 @@ void save(int i) {
     ini.load(path());
     ini.seti(key(slot, "hour"), e.hour);
     ini.seti(key(slot, "minute"), e.minute);
-    ini.seti(key(slot, "weather"), e.weather);
+    ini.set(key(slot, "weather_id"), weather::idOf(e.weather));
+    ini.seti(key(slot, "weather"), -1);
     ini.seti(key(slot, "traffic"), e.traffic);
     ini.seti(key(slot, "peds"), e.peds);
     ini.setf(key(slot, "speed"), e.speed);

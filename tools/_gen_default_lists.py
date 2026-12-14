@@ -1,9 +1,10 @@
-"""Builds the default data/vehicles.txt and data/peds.txt shipped with Bogdy Menu.
+"""Builds the default data/vehicles.txt and data/peds.txt shipped with Kerosene.
 
 Inputs (not shipped): the 327 vehicle names (every "<name>/vehicleinfo" entry in the public
 ViceViewerVI/OpenVI-CE name list) and the ped kit names (".#kit" entries). Categories here are a
 best guess from the names; tools/extract_models.py replaces them with the exact archive categories
-read from your own game files.
+read from your own game files. The shipped peds.txt has since been rebuilt by tools/gen_ped_categories.py
+(categories from the names and the 1.0.2.1 data dump) and tools/gen_animals.py (animals).
 """
 import sys, re
 veh = [l.strip() for l in open(sys.argv[1]) if l.strip()]
@@ -36,7 +37,7 @@ for c, s in V.items():
         cat_of.setdefault(n, []).append(c)
 unknown_named = [n for n in cat_of if n not in veh]
 assert not unknown_named, unknown_named          # every listed name must be a real vehicle
-out = ["# Bogdy Menu vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the",
+out = ["# Kerosene vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the",
        "# lower-case name, computed by the plugin). Default categories are a best guess from the names;",
        "# run tools/extract_models.py on your game folder for the exact archive categories.",
        "# Optional third column overrides the key: category|name|0x0123456789ABCDEF"]
@@ -71,8 +72,8 @@ porder = ["Player & Protagonists","Story Characters","Police & Law","Gangs","Ani
 peds = sorted(set(kits) | set(extra_peds))
 rows = {c: [] for c in porder}
 for k in peds: rows[ped_cat(k)].append(k)
-pout = ["# Bogdy Menu ped list: category|model name. Built from the ped wardrobe kit names in the public",
-        "# GTA VI name list; not every kit is a spawnable model, so the plugin checks each one in game",
+pout = ["# Kerosene ped list: category|model name. Built from the ped wardrobe kit names in the public",
+        "# the game name list; not every kit is a spawnable model, so the plugin checks each one in game",
         "# (IS_MODEL_A_PED with the full 64-bit key) and hides the ones the game rejects.",
         "# player_story000_00 is the protagonist model (its key 0x6B13B6B43F959856 is confirmed in game)."]
 for c in porder:

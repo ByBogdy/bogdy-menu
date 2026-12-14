@@ -101,8 +101,8 @@ inline void glow(Gdiplus::Graphics& g, float cx, float cy, float rx, float ry, i
     GraphicsPath path;
     path.AddEllipse(cx - rx, cy - ry, rx * 2, ry * 2);
     PathGradientBrush brush(&path);
-    brush.SetCenterColor(Color(BYTE(alpha), 201, 169, 97));
-    Color edge(0, 201, 169, 97);
+    brush.SetCenterColor(Color(BYTE(alpha), 255, 45, 149));
+    Color edge(0, 255, 45, 149);
     int count = 1;
     brush.SetSurroundColors(&edge, &count);
     brush.SetCenterPoint(PointF(cx, cy));
@@ -138,16 +138,16 @@ inline Gdiplus::Bitmap* unmultiplyBlack(Gdiplus::Bitmap* src) {
 }
 
 // The logo's gold (its frame: RGB 242 188 72; highlight 255 228 156).
-inline Gdiplus::Color gold(BYTE a = 255) { return Gdiplus::Color(a, 242, 188, 72); }
-inline Gdiplus::Color goldLight(BYTE a = 255) { return Gdiplus::Color(a, 255, 228, 156); }
+inline Gdiplus::Color gold(BYTE a = 255) { return Gdiplus::Color(a, 255, 45, 149); }
+inline Gdiplus::Color goldLight(BYTE a = 255) { return Gdiplus::Color(a, 255, 170, 214); }
 
 inline void goldGlow(Gdiplus::Graphics& g, float cx, float cy, float rx, float ry, int alpha) {
     using namespace Gdiplus;
     GraphicsPath path;
     path.AddEllipse(cx - rx, cy - ry, rx * 2, ry * 2);
     PathGradientBrush brush(&path);
-    brush.SetCenterColor(Color(BYTE(alpha), 242, 172, 60));
-    Color edge(0, 242, 172, 60);
+    brush.SetCenterColor(Color(BYTE(alpha), 255, 60, 160));
+    Color edge(0, 255, 60, 160);
     int count = 1;
     brush.SetSurroundColors(&edge, &count);
     brush.SetCenterPoint(PointF(cx, cy));
@@ -199,7 +199,7 @@ inline void paintBackground(Gdiplus::Graphics& g, int w, int h, const wchar_t* v
     g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
     g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
     g.SetPixelOffsetMode(PixelOffsetModeHalf);
-    LinearGradientBrush bg(Point(0, 0), Point(0, h), Color(255, 10, 9, 8), Color(255, 2, 2, 2));
+    LinearGradientBrush bg(Point(0, 0), Point(0, h), Color(255, 14, 5, 11), Color(255, 2, 2, 2));
     bg.SetWrapMode(WrapModeTileFlipXY);  // no light seam on the first row
     g.FillRectangle(&bg, 0, 0, w, h);
     const float u = h / 1080.f, cx = w / 2.f, ly = logoCentreY(h), side = logoSide(w, h);
@@ -214,7 +214,7 @@ inline void paintBackground(Gdiplus::Graphics& g, int w, int h, const wchar_t* v
     }
     const float below = ly + side / 2;
     goldRule(g, cx, below + 34 * u, 300 * u, u, true);
-    centred(g, L"AMD PORT  ·  PC EDITION", L"Segoe UI Light", 28 * u, FontStyleRegular, Color(255, 236, 226, 206), cx,
+    centred(g, L"AMD PORT  ·  PC EDITION", L"Segoe UI Light", 28 * u, FontStyleRegular, Color(255, 244, 222, 235), cx,
             below + 78 * u, 0.30f, w * 0.80f);
     centred(g, version, L"Segoe UI Semibold", 16 * u, FontStyleRegular, gold(200), cx, h - 70 * u, 0.32f, w * 0.6f);
 }
@@ -247,7 +247,7 @@ inline void paintPrompt(Gdiplus::Graphics& g, int w, int h, const wchar_t* text,
         LinearGradientBrush rule(PointF(x0 - 1, 0), PointF(x0 + len + 1, 0), s < 0 ? gold(0) : gold(ra), s < 0 ? gold(ra) : gold(0));
         g.FillRectangle(&rule, x0, y - max(1.f, u) / 2, len, max(1.f, u * 1.4f));
     }
-    centred(g, text, L"Segoe UI Light", 38 * u, FontStyleRegular, Color(BYTE(140 + 115 * e), 250, 240, 220), cx, y, 0.f,
+    centred(g, text, L"Segoe UI Light", 38 * u, FontStyleRegular, Color(BYTE(140 + 115 * e), 250, 232, 242), cx, y, 0.f,
             w * 0.62f);
 }
 

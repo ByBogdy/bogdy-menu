@@ -1,12 +1,17 @@
-// Bogdy Menu - Locations: teleport to named places from a user-supplied locations.txt.
+// Bogdy Menu - Locations: teleport to 1,400+ named places in Leonida (Teleport > Locations).
 //
-// Data: BogdyMenu\locations.txt (id | x | y | z | region | district | category | flags | name | area). Bogdy Menu
-// 0.1.1+ ships no list: the feature only shows up when you add your own file. Map positions can be approximate, so:
-//  - z 0 means "find the ground": we go up to 800 m, let the collision stream in, then drop onto the ground (the
-//    waypoint teleport's tested approach). Buildings are landed on, interiors need a fixed spot.
+// Data: Bogdy Menu\locations.txt (id | x | y | z | region | district | category | flags | name | area). The shipped
+// list comes from the "Landmarks Data" (CC BY 4.0, gtadb.org and contributors). Those positions are placed by
+// the community on the map and are approximate, so:
+//  - z 0 means "find the ground": teleport.cpp holds you low over the spot while its collision streams in, then puts
+//    you on the ground (or on the water: rivers, canals, bays, the sea). Buildings are landed on, interiors need a
+//    fixed spot.
 //  - Fix Last Location saves where you really are as that place's exact spot (locations_fixes.txt, with height),
 //    and every fixed place also calibrates the rest: one fix shifts all positions, two or more far apart fit a
 //    shift + scale + rotation (least squares), so a handful of fixes corrects the whole map.
+//
+// Translations (0.10.0): place, region, district and category names in the selected language, by xuanwoa
+// (github.com/xuanwoa, pull request #15).
 #include "menu.h"
 
 #include <map>
@@ -35,6 +40,7 @@ int g_root = -1, g_regionsMenu = -1, g_subMenu = -1, g_catsMenu = -1, g_list = -
 std::wstring dataPath() { return util::dataDir() + L"locations.txt"; }
 std::wstring fixesPath() { return util::dataDir() + L"locations_fixes.txt"; }
 bool hasFlag(const Loc& l, const char* f) { return l.flags.find(f) != std::string::npos; }
+std::string displayName(const Loc& l) { return i18n::name("location", l.id, l.name); }
 
 Vector3 target(const Loc& l) {
     if (l.fixed) return game::vec(l.fx, l.fy, l.fz);
@@ -91,59 +97,35 @@ void addRecent(int i) {
     if (g_recent.size() > 15) g_recent.resize(15);
 }
 
-void go(int i) {
-    if (i < 0 || i >= int(g_locs.size())) return;
-    if (freecam::active()) return util::notify("Turn the freecam off first");
+bool go(int i) {
+    if (i < 0 || i >= int(g_locs.size())) return false;
     const Loc& l = g_locs[size_t(i)];
-    const Vector3 d = target(l);
-    const std::string name = l.name;
-    const bool exact = l.fixed || l.z > 1.f;
-    bookmarks::rememberSpot();
+    teleport::Request r;
+    r.to = target(l);
+    r.mode = (l.fixed || l.z > 1.f) ? teleport::Mode::Exact : teleport::Mode::Ground;  // a checked spot, or find the ground
+    r.label = displayName(l);
+    if (!teleport::go(r)) return false;
     g_last = i;
     addRecent(i);
-    jobs::post("Teleporting", [d, name, exact] {
-        Entity e = game::mover();
-        if (exact) {  // a checked spot: put it there and hold it while the collision streams in
-            for (int t = 0; t < 3000; t += 50) {
-                STREAMING::REQUEST_COLLISION_AT_COORD(d);
-                game::teleport(e, d);
-                if (t >= 200 && ENTITY::HAS_COLLISION_LOADED_AROUND_ENTITY(e)) break;
-                WAIT(50);
-            }
-            return util::notify("Teleported to %s", name.c_str());
-        }
-        for (int t = 0; t < 5000; t += 50) {
-            STREAMING::REQUEST_COLLISION_AT_COORD(game::vec(d.x, d.y, 800.f));
-            float z = 0;
-            if (game::groundZ(d, &z)) {
-                game::teleport(e, game::vec(d.x, d.y, z + 1.0f));
-                util::log("locations: %s -> %.1f %.1f, ground %.1f", name.c_str(), d.x, d.y, z);
-                return util::notify("Teleported to %s", name.c_str());
-            }
-            game::teleport(e, game::vec(d.x, d.y, 800.f));  // hold high while the area loads
-            WAIT(50);
-        }
-        game::teleport(e, game::vec(d.x, d.y, 5.f));
-        util::notify("%s: no ground found (water?), placed near sea level", name.c_str());
-    });
+    return true;
 }
 
 std::string describe(const Loc& l) {
-    std::string s = l.area.empty() ? l.region : l.area;
-    s += "  |  " + l.cat;
-    if (l.fixed) s += "  |  Exact spot (checked in game).";
-    else s += g_calPoints ? util::fmt("  |  Map position, calibrated from %d checked place%s.", g_calPoints, g_calPoints == 1 ? "" : "s")
-                          : std::string("  |  Approximate map position: if you land off, go to the right spot and use Fix Last Location.");
-    if (hasFlag(l, "enterable")) s += " Has an interior (you land outside or on the roof until fixed).";
-    if (hasFlag(l, "unconfirmed") || hasFlag(l, "may-not-exist")) s += " Not confirmed by the mappers.";
-    if (hasFlag(l, "closed")) s += " Closed in game.";
-    if (hasFlag(l, "demolished")) s += " Demolished in game.";
+    std::string s = l.area.empty() ? i18n::name("category", l.region, l.region) : i18n::name("location", l.area, l.area);
+    s += "  |  " + i18n::name("category", l.cat, l.cat);
+    if (l.fixed) s += i18n::tr("  |  Exact spot (checked in game).");
+    else s += g_calPoints ? util::fmt("  |  Map position, calibrated from %d checked place%s.", g_calPoints, i18n::plural(g_calPoints))
+                          : i18n::tr("  |  Approximate map position: if you land off, go to the right spot and use Fix Last Location.");
+    if (hasFlag(l, "enterable")) s += i18n::tr(" Has an interior (you land outside or on the roof until fixed).");
+    if (hasFlag(l, "unconfirmed") || hasFlag(l, "may-not-exist")) s += i18n::tr(" Not confirmed by the mappers.");
+    if (hasFlag(l, "closed")) s += i18n::tr(" Closed in game.");
+    if (hasFlag(l, "demolished")) s += i18n::tr(" Demolished in game.");
     return s;
 }
 
 void addRow(ui::Menu& m, int i, const std::string& value) {
     const Loc& l = g_locs[size_t(i)];
-    m.action(l.name, describe(l), [i] { go(i); });
+    m.action(displayName(l), describe(l), [i] { go(i); });
     if (!value.empty()) m.val([value] { return value; });
 }
 
@@ -160,27 +142,27 @@ void rebuildList(ui::Menu& m) {
     std::string q = util::lower(g_search);
     switch (g_kind) {
     case SUB:
-        m.title = g_sub;
+        m.title = i18n::name("category", g_sub, g_sub);
         for (size_t i = 0; i < g_locs.size(); ++i) if (g_locs[i].region == g_region && g_locs[i].sub == g_sub) idx.push_back(int(i));
         break;
     case CAT:
-        m.title = g_cat;
+        m.title = i18n::name("category", g_cat, g_cat);
         for (size_t i = 0; i < g_locs.size(); ++i) if (g_locs[i].cat == g_cat) idx.push_back(int(i));
         break;
     case INTERIORS:
-        m.title = "Interiors";
+        m.title = i18n::tr("Interiors");
         for (size_t i = 0; i < g_locs.size(); ++i) if (hasFlag(g_locs[i], "enterable")) idx.push_back(int(i));
         break;
     case SEARCH:
-        m.title = "Search Locations";
+        m.title = i18n::tr("Search Locations");
         m.action("Search...", "Type part of a name, street or area, e.g. \"ocean beach\" or \"gas\".", [] { searchPrompt(); })
-            .val([] { return g_search.empty() ? std::string("(type)") : "\"" + g_search + "\""; });
+            .val([] { return g_search.empty() ? i18n::tr("(type)") : "\"" + g_search + "\""; });
         if (q.empty()) return;
         for (size_t i = 0; i < g_locs.size(); ++i) if (g_locs[i].key.find(q) != std::string::npos) idx.push_back(int(i));
         if (idx.empty()) { m.info("No matches", "Nothing in locations.txt matches that."); return; }
         break;
     case NEAREST: {
-        m.title = "Nearest to You";
+        m.title = i18n::tr("Nearest to You");
         const Vector3 me = game::coords(game::mover());
         std::vector<std::pair<float, int>> d;
         d.reserve(g_locs.size());
@@ -194,13 +176,14 @@ void rebuildList(ui::Menu& m) {
         return;
     }
     case RECENT:
-        m.title = "Recent";
+        m.title = i18n::tr("Recent");
         if (g_recent.empty()) { m.info("Nothing yet", "Places you teleport to this session show up here."); return; }
-        for (int i : g_recent) addRow(m, i, g_locs[size_t(i)].sub);
+        for (int i : g_recent) addRow(m, i, i18n::name("category", g_locs[size_t(i)].sub, g_locs[size_t(i)].sub));
         return;
     }
     std::sort(idx.begin(), idx.end(), [](int a, int b) { return util::lower(g_locs[size_t(a)].name) < util::lower(g_locs[size_t(b)].name); });
-    for (int i : idx) addRow(m, i, g_kind == SUB ? std::string() : g_locs[size_t(i)].sub);
+    for (int i : idx)
+        addRow(m, i, g_kind == SUB ? std::string() : i18n::name("category", g_locs[size_t(i)].sub, g_locs[size_t(i)].sub));
 }
 
 int countIf(const std::function<bool(const Loc&)>& f) {
@@ -212,7 +195,9 @@ int countIf(const std::function<bool(const Loc&)>& f) {
 
 void load() {
     g_locs.clear(); g_regions.clear(); g_cats.clear(); g_subs.clear();
-    for (const std::string& raw : util::readLines(dataPath())) {
+    std::vector<std::string> lines = util::readLines(dataPath());
+    for (const std::string& l : addons::dataLines(3)) lines.push_back(l);  // ids "<addon id>:<id>", categories "Addon: Category"
+    for (const std::string& raw : lines) {
         const std::string line = util::trim(raw);
         if (line.empty() || line[0] == '#') continue;
         std::vector<std::string> p = util::split(line, '|');
@@ -259,7 +244,76 @@ void load() {
 }
 
 int menuId() { return g_root; }
-bool available() { return !g_locs.empty(); }
+
+bool teleportTo(const std::string& idOrName) {
+    const std::string q = util::lower(util::trim(idOrName));
+    for (size_t i = 0; i < g_locs.size(); ++i)
+        if (util::lower(g_locs[i].id) == q || util::lower(g_locs[i].name) == q) return go(int(i));
+    util::log("locations: no place \"%s\"", idOrName.c_str());
+    return false;
+}
+
+std::string check(const std::string& category, int first, int count) {
+    const std::string c = util::lower(category);
+    std::vector<int> idx;
+    for (size_t i = 0; i < g_locs.size(); ++i)
+        if (c.empty() || util::lower(g_locs[i].cat).find(c) != std::string::npos || util::lower(g_locs[i].id) == c) idx.push_back(int(i));
+    int ok = 0, water = 0, failed = 0, sank = 0, done = 0;
+    long totalMs = 0;
+    int slowest = 0;
+    std::string slowName;
+    for (size_t k = size_t(std::max(0, first)); k < idx.size() && done < count; ++k, ++done) {
+        const Loc& l = g_locs[size_t(idx[k])];
+        teleport::Request r;
+        r.to = target(l);
+        r.mode = (l.fixed || l.z > 1.f) ? teleport::Mode::Exact : teleport::Mode::Ground;
+        r.label = l.name;
+        r.remember = false;
+        r.quiet = true;
+        const teleport::Result res = teleport::land(r);
+        // stand there a moment: did it hold?
+        const double until = util::now() + 1.5;
+        float lowest = 1e9f;
+        while (util::now() < until) {
+            lowest = std::min(lowest, game::coords(game::mover()).z);
+            WAIT(0);
+        }
+        const bool held = res.ok && lowest > (res.water ? res.z - 12.f : res.ground - 3.f);
+        if (res.ok) totalMs += res.ms;
+        if (res.ms > slowest) { slowest = res.ms; slowName = l.name; }
+        ok += held ? 1 : 0;
+        water += held && res.water ? 1 : 0;
+        failed += res.ok ? 0 : 1;
+        sank += res.ok && !held ? 1 : 0;
+        util::log("tpcheck: %d/%zu %s %s (%s): %s, ground %.1f, %d ms, lowest z %.1f", int(k) + 1, idx.size(), l.id.c_str(), l.name.c_str(),
+                  l.cat.c_str(), !res.ok ? "NO GROUND (sent back)" : !held ? "SANK" : res.water ? "ok, water" : "ok", res.ground, res.ms, lowest);
+    }
+    return util::fmt("tpcheck \"%s\": %d checked: %d landed (%d in water), %d no ground, %d sank; average %d ms, slowest %d ms (%s)",
+                     category.c_str(), done, ok, water, failed, sank, ok ? int(totalMs / std::max(1, done - failed)) : 0, slowest, slowName.c_str());
+}
+
+std::vector<Place> find(const std::string& query, const Vector3& from, size_t max) {
+    const std::string q = util::lower(util::trim(query));
+    std::vector<std::pair<float, size_t>> hits;
+    for (size_t i = 0; i < g_locs.size(); ++i) {
+        if (!q.empty() && g_locs[i].key.find(q) == std::string::npos) continue;
+        const Vector3 t = target(g_locs[i]);
+        hits.push_back({std::hypot(t.x - from.x, t.y - from.y), i});
+    }
+    const size_t n = std::min(max, hits.size());  // only the nearest are needed: no full sort of 1,400
+    std::partial_sort(hits.begin(), hits.begin() + n, hits.end());
+    std::vector<Place> out;
+    for (size_t k = 0; k < n; ++k) out.push_back({displayName(g_locs[hits[k].second]), target(g_locs[hits[k].second])});
+    return out;
+}
+
+std::vector<std::string> ids(const std::string& category) {
+    std::vector<std::string> out;
+    const std::string c = util::lower(category);
+    for (const Loc& l : g_locs)
+        if (c.empty() || util::lower(l.cat).find(c) != std::string::npos) out.push_back(l.id);
+    return out;
+}
 
 int buildMenu() {
     g_root = ui::create("Locations", "locations");
@@ -273,17 +327,17 @@ int buildMenu() {
         for (const std::string& r : g_regions) {
             const std::string reg = r;
             const int n = countIf([&](const Loc& l) { return l.region == reg; });
-            m.link(r, g_subMenu, util::fmt("%d places, by district or town.", n), [reg] { g_region = reg; });
+            m.link(i18n::name("category", r, r), g_subMenu, util::fmt("%d places, by district or town.", n), [reg] { g_region = reg; });
             m.val([n] { return std::to_string(n); });
         }
     };
     ui::get(g_subMenu).rebuild = [](ui::Menu& m) {
-        m.title = g_region;
+        m.title = i18n::name("category", g_region, g_region);
         for (const std::string& s : g_subs[g_region]) {
             const std::string sub = s;
             const std::string reg = g_region;
             const int n = countIf([&](const Loc& l) { return l.region == reg && l.sub == sub; });
-            m.link(s, g_list, util::fmt("%d places in %s.", n, s.c_str()), [sub] { g_sub = sub; g_kind = SUB; });
+            m.link(i18n::name("category", s, s), g_list, util::fmt("%d places in %s.", n, i18n::name("category", s, s).c_str()), [sub] { g_sub = sub; g_kind = SUB; });
             m.val([n] { return std::to_string(n); });
         }
     };
@@ -291,7 +345,7 @@ int buildMenu() {
         for (const std::string& c : g_cats) {
             const std::string cat = c;
             const int n = countIf([&](const Loc& l) { return l.cat == cat; });
-            m.link(c, g_list, util::fmt("%d places, A to Z.", n), [cat] { g_cat = cat; g_kind = CAT; });
+            m.link(i18n::name("category", c, c), g_list, util::fmt("%d places, A to Z.", n), [cat] { g_cat = cat; g_kind = CAT; });
             m.val([n] { return std::to_string(n); });
         }
     };
@@ -299,11 +353,20 @@ int buildMenu() {
         m.link("Search All Locations", g_list, "Find any of them by name, street or area.", [] { g_kind = SEARCH; })
             .link("Nearest to You", g_list, "The 40 closest places, with distances.", [] { g_kind = NEAREST; })
             .link("Recent", g_list, "Where you've teleported this session.", [] { g_kind = RECENT; })
-            .link("By Region", g_regionsMenu, "Every region in your list, by district or town.")
+            .link("By Region", g_regionsMenu, "Vice City and Vice Beach by district, the towns, the counties, the keys.")
             .link("By Category", g_catsMenu, "Hotels, food, shops, gas stations, transport, landmarks and more.")
             .link("Interiors", g_list, "Buildings with an interior. You land at the building (often the roof) until its spot is fixed.",
                   [] { g_kind = INTERIORS; })
-            .val([] { return std::to_string(countIf([](const Loc& l) { return l.flags.find("enterable") != std::string::npos; })); })
+            .val([] {
+                // Worked out once a second, not every frame the row shows (1,400+ places with a string search, 0.11.1).
+                static int n = 0;
+                static double at = -1;
+                if (at < 0 || util::now() - at >= 1.0) {
+                    n = countIf([](const Loc& l) { return l.flags.find("enterable") != std::string::npos; });
+                    at = util::now();
+                }
+                return std::to_string(n);
+            })
             .action("Fix Last Location",
                     "Landed off? Go to the right spot (on foot or in your vehicle), then press this: it becomes that place's exact "
                     "spot, height included, and recalibrates every other place. Saved to locations_fixes.txt.", [] {
@@ -312,15 +375,16 @@ int buildMenu() {
                 const Vector3 here = game::coords(game::mover());
                 const Vector3 was = target(l);
                 const float off = std::sqrt((here.x - was.x) * (here.x - was.x) + (here.y - was.y) * (here.y - was.y));
-                if (off > 1500.f) return util::notify("You're %.1f km from %s: go there first", off / 1000.f, l.name.c_str());
+                const std::string shown = displayName(l);
+                if (off > 1500.f) return util::notify("You're %.1f km from %s: go there first", off / 1000.f, shown.c_str());
                 l.fixed = true;
                 l.fx = here.x; l.fy = here.y; l.fz = here.z;
                 saveFixes();
                 calibrate();
-                util::notify("%s fixed (%.0f m from the map position). %d checked place%s now calibrate the rest.", l.name.c_str(), off,
-                             g_calPoints, g_calPoints == 1 ? "" : "s");
+                util::notify("%s fixed (%.0f m from the map position). %d checked place%s now calibrate the rest.", shown.c_str(), off,
+                             g_calPoints, i18n::plural(g_calPoints));
             })
-            .val([] { return g_last >= 0 ? g_locs[size_t(g_last)].name : std::string(); })
+            .val([] { return g_last >= 0 ? displayName(g_locs[size_t(g_last)]) : std::string(); })
             .action("Clear Fix for Last Location", "Back to its map position.", [] {
                 if (g_last < 0 || !g_locs[size_t(g_last)].fixed) return util::notify("The last location has no fix");
                 g_locs[size_t(g_last)].fixed = false;
@@ -328,8 +392,9 @@ int buildMenu() {
                 calibrate();
                 util::notify("Fix cleared");
             })
-            .info("Accuracy", "Places checked in game (exact) and the calibration's mean error on them.", [] {
-                return g_calPoints ? util::fmt("%d checked, ~%.0f m", g_calPoints, g_calError) : std::string("map positions");
+            .info("Accuracy", "Places checked in game (exact) and the calibration's mean error on them. Positions come from the "
+                  "Landmarks Data (CC BY 4.0) by gtadb.org and contributors.", [] {
+                return g_calPoints ? util::fmt("%d checked, ~%.0f m", g_calPoints, g_calError) : i18n::tr("map positions");
             })
             .action("Reload Locations", "Re-read locations.txt and locations_fixes.txt.", [] {
                 load();

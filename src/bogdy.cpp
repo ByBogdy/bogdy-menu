@@ -1,95 +1,14 @@
-// Bogdy Menu - language, engine handshake, the Bogdy page, favourites and search (see bogdy.h).
+// Bogdy Menu - by ByBogdy: the VIctory-AMD engine handshake, the Bogdy page, favourites and search across every menu.
 // An engine file: it only uses the menu engine and Windows, never a native.
 #include "core.h"
 
-#include <map>
-#include <unordered_map>
+#include "bogdy.h"
 
 #ifdef _WIN32
 #pragma comment(lib, "version.lib")
 #endif
 
 namespace settingsm { void save(); }
-
-// ---------------------------------------------------------------------------------------------
-//  Language
-// ---------------------------------------------------------------------------------------------
-namespace i18n {
-namespace {
-struct Pair { const char* en; const char* es; };
-const Pair kSpanish[] = {
-#include "i18n_es.inc"
-};
-const std::unordered_map<std::string, const char*>& table() {
-    static std::unordered_map<std::string, const char*> t = [] {
-        std::unordered_map<std::string, const char*> m;
-        for (const Pair& p : kSpanish) m.emplace(p.en, p.es);
-        return m;
-    }();
-    return t;
-}
-int g_choice = 0;
-int g_cached = -1;
-}  // namespace
-
-const char* const kChoiceNames[] = {"Auto (Windows)", "English", "Espa\xC3\xB1ol"};
-const int kChoiceCount = 3;
-
-void setChoice(int choice) {
-    g_choice = std::max(0, std::min(kChoiceCount - 1, choice));
-    g_cached = -1;
-}
-
-Lang lang() {
-    if (g_cached >= 0) return Lang(g_cached);
-    Lang l = English;
-    if (g_choice == 1) l = English;
-    else if (g_choice == 2) l = Spanish;
-    else {
-        // Auto: BOGDY_MENU_LANG (the launcher can pass its own language), else Windows' UI language.
-        char env[8] = {};
-        if (GetEnvironmentVariableA("BOGDY_MENU_LANG", env, sizeof(env)) > 0) {
-            l = (env[0] == 'e' || env[0] == 'E') && (env[1] == 's' || env[1] == 'S') ? Spanish : English;
-        } else {
-            l = (GetUserDefaultUILanguage() & 0x3FF) == 0x0A ? Spanish : English;  // LANG_SPANISH, any region
-        }
-    }
-    g_cached = int(l);
-    return l;
-}
-
-std::string tr(const std::string& en) {
-    if (en.empty() || lang() != Spanish) return en;
-    auto it = table().find(en);
-    return it == table().end() ? en : std::string(it->second);
-}
-std::string fold(const std::string& s) {
-    std::string out;
-    for (size_t i = 0; i < s.size(); ++i) {
-        const uint8_t c = uint8_t(s[i]);
-        if (c == 0xC3 && i + 1 < s.size()) {
-            // second byte of a, e, i, o, u, n, u (accented) in lower then upper case
-            static const uint8_t kFrom[] = {0xA1, 0xA9, 0xAD, 0xB3, 0xBA, 0xB1, 0xBC, 0x81, 0x89, 0x8D, 0x93, 0x9A, 0x91, 0x9C};
-            static const char kTo[] = "aeiounuAEIOUNU";
-            const uint8_t n = uint8_t(s[++i]);
-            char plain = '?';
-            for (size_t k = 0; k < sizeof(kFrom); ++k)
-                if (kFrom[k] == n) plain = kTo[k];
-            out += plain;
-        } else if (c == 0xC2 && i + 1 < s.size()) {  // inverted ? and ! and the like: drop
-            ++i;
-        } else {
-            out += char(c);
-        }
-    }
-    return out;
-}
-const char* trc(const char* en) {
-    if (!en || lang() != Spanish) return en;
-    auto it = table().find(en);
-    return it == table().end() ? en : it->second;
-}
-}  // namespace i18n
 
 // ---------------------------------------------------------------------------------------------
 //  Engine handshake
@@ -187,7 +106,7 @@ bool findRow(const std::string& title, const std::string& label, int* menu, size
         const ui::Menu& m = ui::get(id);
         if (m.title != title) continue;
         for (size_t i = 0; i < m.items.size(); ++i)
-            if (m.items[i].label == label) { *menu = id; *row = i; return true; }
+            if (m.items[i].label == label || m.items[i].key == label) { *menu = id; *row = i; return true; }
     }
     return false;
 }
@@ -205,7 +124,13 @@ void loadFavourites() {
         if (l.empty() || l[0] == '#') continue;
         const size_t bar = l.find('|');
         if (bar == std::string::npos) continue;
-        g_pins.emplace_back(l.substr(0, bar), l.substr(bar + 1));
+        std::string title = l.substr(0, bar), label = l.substr(bar + 1);  // pages renamed since 0.x
+        if (title == "Vehicle Options") title = "Vehicle";
+        else if (title == "Menu Settings") title = "Settings";
+        else if (title == "Phone Remote") title = "Remote Menu";
+        else if (title == "Player" && (label == "Never Wanted" || label == "Clear Wanted Level")) title = "Wanted Level";
+        if (label == "Phone Remote On") label = "Remote Menu On";
+        g_pins.emplace_back(title, i18n::tr(label));  // rows carry translated labels
     }
 }
 
@@ -225,7 +150,7 @@ void togglePin(const std::string& title, const std::string& label) {
             if (ui::currentMenu() == g_favMenu) ui::refresh();
             return;
         }
-    g_pins.emplace_back(title, label);
+    g_pins.emplace_back(title, i18n::tr(label));  // rows carry translated labels
     saveFavourites();
     util::notify("Pinned to Favourites: %s", i18n::tr(label).c_str());
 }
@@ -246,57 +171,22 @@ void startSearch() {
 // ---------------------------------------------------------------------------------------------
 int buildMenu() {
     const int page = ui::create("Bogdy Menu", "bogdy");
-    const int keys = ui::create("Keys", "bogdy_keys");
-    const int pad = ui::create("Pad", "bogdy_pad");
     g_favMenu = ui::create("Favourites", "favourites");
     g_searchMenu = ui::create("Search Results", "search");
     loadFavourites();
-    ui::Settings& s = ui::settings;
-    auto persist = [] { settingsm::save(); };
 
-    std::vector<std::string> langs(i18n::kChoiceNames, i18n::kChoiceNames + i18n::kChoiceCount);
     ui::get(page)
-        .info("Bogdy Menu", BOGDY_MENU_CREDIT ". Story mode only.", [] { return std::string("v" BOGDY_MENU_VERSION_STRING); })
+        .info("Bogdy Menu", "By ByBogdy. Story mode only.", [] { return std::string("v" MENU_VERSION_STRING); })
         .info("Engine", "The emulator the game runs in, and its version when the program has one.", [] {
             const std::string v = engineVersion();
             return std::string(ui::layerName()) + (v.empty() ? "" : " " + v);
         })
-        .list("Language", &s.language, langs, "Menu language. Auto follows Windows (or the launcher's language).", [] {
-            i18n::setChoice(ui::settings.language);
-            settingsm::save();
-        })
         .link("Favourites", g_favMenu, "Rows you pinned with Tab, from any page.")
-        .action("Search Every Menu...", "Type part of a row's name (English or Spanish): every page is searched.", [] { startSearch(); })
-        .link("Keys", keys, "Which key does what in the game, the engine and this menu.")
-        .link("Pad", pad, "Gamepad navigation options.")
+        .action("Search Every Menu...", "Type part of a row's name: every page is searched.", [] { startSearch(); })
         .info("Licences", "Licences and credits: the NOTICE file in the licenses folder of the zip.")
         .info("Offline Only", "Story mode only. Bogdy Menu never touches online play.");
 
-    ui::get(keys).rebuild = [](ui::Menu& m) {
-        auto key = [](ui::Hotkey h) { return ui::keyName(ui::hotkey(h)); };
-        m.info("Open / Close Menu", "This menu. Change it in Menu Settings > Hotkeys.", [key] { return key(ui::Hotkey::Menu); })
-            .info("Clean Recording Mode", "Hides everything this menu draws while it is closed.", [key] { return key(ui::Hotkey::CleanMode); })
-            .info("Ghost Observer Mode", "Frozen, invisible, ignored, freecam.", [key] { return key(ui::Hotkey::Ghost); })
-            .info("Noclip", "Fly through anything.", [key] { return key(ui::Hotkey::Noclip); })
-            .info("Pin to Favourites", "On any row with the menu open (keyboard).", [] { return std::string("Tab"); })
-            .info("Navigate", "Arrows or d-pad; Enter or A selects; Backspace or B goes back.", [] { return std::string("Arrows / D-Pad"); })
-            .info("Pad: Open / Close", "Hold RB and press d-pad left.", [] { return std::string("RB + Left"); });
-        if (ui::layer() == ui::Layer::Bogdy) {
-            m.info("Engine Menu", "The VIctory-AMD menu (graphics, performance, presets).", [] { return std::string("F1"); })
-                .info("First Person / Capture", "VIctory-AMD engine key.", [] { return std::string("F7"); })
-                .info("Pass Recorder / Diagnostics", "VIctory-AMD engine key.", [] { return std::string("F8"); })
-                .info("Performance Panel", "VIctory-AMD engine key.", [] { return std::string("F9"); })
-                .info("Engine Settings", "VIctory-AMD engine key.", [] { return std::string("F10"); });
-        }
-    };
-
-    ui::get(pad)
-        .toggle("Left Stick Navigation", &s.padStick, "Also move through the menu with the left stick, past the deadzone below.", persist)
-        .integer("Stick Deadzone", &s.padDeadzone, 10, 90, 5, "%d%%", "How far the stick must move before it counts (stops drift scrolling).", persist)
-        .toggle("D-Pad Release Check", &s.padVerify,
-                "Ignore a d-pad press the pad no longer reports (fixes a menu that keeps scrolling down by itself).", persist)
-        .exp();
-
+    ui::get(g_favMenu).remember = false;
     ui::get(g_favMenu).rebuild = [](ui::Menu& m) {
         for (const auto& p : g_pins) {
             int menu = -1;
@@ -311,6 +201,7 @@ int buildMenu() {
         if (g_pins.empty()) m.info("Nothing pinned yet", "Open the menu, go to any row and press Tab to pin it here.");
     };
 
+    ui::get(g_searchMenu).remember = false;
     ui::get(g_searchMenu).rebuild = [](ui::Menu& m) {
         const std::string q = util::lower(g_query);
         size_t hits = 0;

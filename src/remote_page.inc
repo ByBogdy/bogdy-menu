@@ -1,9 +1,9 @@
 R"BOGDY(<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d0d10"><title>Bogdy Remote</title>
+<meta name="theme-color" content="#08050a"><title>Bogdy Remote</title>
 <style>
-:root{--g:#c9a961;--bg:#0d0d10;--card:#17171c;--line:#2a2a32;--t:#ece9e2;--m:#8d8a84}
+:root{--g:#ff2d95;--bg:#08050a;--card:#140a11;--line:#3a1a2c;--t:#f6e9f1;--m:#a98497}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--t);font:15px/1.4 system-ui,sans-serif;padding:16px 14px 40px;max-width:520px;margin:auto;user-select:none}
 header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -13,7 +13,7 @@ h1{font-size:17px;letter-spacing:.24em;color:var(--g);font-weight:600}
 h2{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--m);margin:20px 0 8px;font-weight:600}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{grid-template-columns:1fr 1fr 1fr}
 button,select{font:inherit;color:var(--t);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 8px;width:100%;min-height:50px}
-button:active{border-color:var(--g);background:#222029}
+button:active{border-color:var(--g);background:#1f0f19}
 button.on{border-color:var(--g);color:var(--g)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--g);min-height:40px}
