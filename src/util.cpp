@@ -1,10 +1,15 @@
 // Bogdy Menu - utilities: strings, hashing, paths, ini files, logging.
+//
+// Translations (0.10.0): fmt / notify / toast translate their format text, by xuanwoa (github.com/xuanwoa, pull
+// request #15).
 #include "menu.h"
 #include "toast.h"
 #include <xinput.h>
 
 #include <algorithm>
 #include <cstdlib>
+#include <map>
+#include <mutex>
 
 extern HMODULE g_module;  // main.cpp
 
@@ -12,9 +17,10 @@ namespace util {
 
 std::string fmt(const char* f, ...) {
     char buf[1024];
+    const std::string translated = i18n::tr(f ? f : "");
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), f, ap);
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
     return buf;
 }
@@ -25,30 +31,34 @@ void log(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    logLine((std::string("[BogdyMenu] ") + buf).c_str());
+    logLine((std::string("[Bogdy Menu] ") + buf).c_str());
 }
 
 void notify(const char* f, ...) {
     char buf[512];
+    const std::string translated = i18n::tr(f ? f : "");
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), i18n::trc(f), ap);  // Bogdy Menu: Spanish when it is in effect
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
-    logLine((std::string("[BogdyMenu] ") + buf).c_str());
+    logLine((std::string("[Bogdy Menu] ") + buf).c_str());
     if (!ui::settings.cleanMode) toast::push(buf);
 }
 
+void toast(const char* f, ...) {
+    if (ui::settings.cleanMode) return;
+    char buf[512];
+    const std::string translated = i18n::tr(f ? f : "");
+    va_list ap;
+    va_start(ap, f);
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
+    va_end(ap);
+    showNotification(buf);
+}
+
 std::string upper(std::string s) {
-    for (size_t i = 0; i < s.size(); ++i) {
-        char& c = s[i];
+    for (char& c : s)
         if (c >= 'a' && c <= 'z') c = char(c - 32);
-        // Bogdy Menu: Spanish letters in UTF-8 (a e i o u with accent, n with tilde, u with diaeresis): C3 xx
-        else if (uint8_t(c) == 0xC3 && i + 1 < s.size()) {
-            const uint8_t n = uint8_t(s[i + 1]);
-            if (n == 0xA1 || n == 0xA9 || n == 0xAD || n == 0xB3 || n == 0xBA || n == 0xB1 || n == 0xBC) s[i + 1] = char(n - 0x20);
-            ++i;
-        }
-    }
     return s;
 }
 
@@ -110,7 +120,7 @@ uint32_t joaat(const char* s) {
     return h;
 }
 
-// Model keys: the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case model name.
+// the game model keys: the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case model name.
 // Checked offline against all 327 keys of the game's vehicle model table (ScriptHook VI's list, read
 // from game memory) and the player's key 0x6B13B6B43F959856 = "player_story000_00".
 static inline uint64_t rotl64(uint64_t x, int r) { return (x << r) | (x >> (64 - r)); }
@@ -186,7 +196,10 @@ std::wstring toWide(const std::string& s) {
     return out;
 }
 
+bool pendingText(const std::wstring& path, std::string* text);  // below: a writeFileSoon not on disk yet
+
 bool fileExists(const std::wstring& p) {
+    if (pendingText(p, nullptr)) return true;
     DWORD a = GetFileAttributesW(p.c_str());
     return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
 }
@@ -204,46 +217,59 @@ std::wstring moduleDir() {
 std::wstring dataDir() {
     static std::wstring dir;
     if (dir.empty()) {
-        // Bogdy Menu keeps its data in BogdyMenu\ so it never mixes with another menu's data folder.
         dir = moduleDir() + L"BogdyMenu\\";
+        // Before the Bogdy Menu rename the folder was ViceVI: move it so settings, bookmarks and outfits carry over.
+        const std::wstring old = moduleDir() + L"ViceVI";
+        if (GetFileAttributesW(dir.c_str()) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(old.c_str()) != INVALID_FILE_ATTRIBUTES)
+            MoveFileW(old.c_str(), dir.substr(0, dir.size() - 1).c_str());
         CreateDirectoryW(dir.c_str(), nullptr);
     }
     return dir;
 }
 
+// Lines of a file's text (a UTF-8 BOM dropped, \r\n or \n).
+void addLines(std::vector<std::string>& lines, std::string& cur, const char* buf, size_t n, bool first) {
+    size_t i = 0;
+    if (first && n >= 3 && (unsigned char)buf[0] == 0xEF && (unsigned char)buf[1] == 0xBB && (unsigned char)buf[2] == 0xBF)
+        i = 3;  // UTF-8 BOM
+    for (; i < n; ++i) {
+        if (buf[i] == '\n') {
+            if (!cur.empty() && cur.back() == '\r') cur.pop_back();
+            lines.push_back(cur);
+            cur.clear();
+        } else {
+            cur += buf[i];
+        }
+    }
+}
+
 std::vector<std::string> readLines(const std::wstring& path) {
     std::vector<std::string> lines;
-    FILE* f = _wfopen(path.c_str(), L"rb");
-    if (!f) return lines;
     std::string cur;
-    char buf[4096];
-    size_t n;
-    bool first = true;
-    while ((n = fread(buf, 1, sizeof(buf), f)) > 0) {
-        size_t i = 0;
-        if (first && n >= 3 && (unsigned char)buf[0] == 0xEF && (unsigned char)buf[1] == 0xBB && (unsigned char)buf[2] == 0xBF)
-            i = 3;  // UTF-8 BOM
-        first = false;
-        for (; i < n; ++i) {
-            if (buf[i] == '\n') {
-                if (!cur.empty() && cur.back() == '\r') cur.pop_back();
-                lines.push_back(cur);
-                cur.clear();
-            } else {
-                cur += buf[i];
-            }
+    std::string pending;
+    if (pendingText(path, &pending)) {
+        addLines(lines, cur, pending.data(), pending.size(), true);
+    } else {
+        FILE* f = _wfopen(path.c_str(), L"rb");
+        if (!f) return lines;
+        char buf[4096];
+        size_t n;
+        bool first = true;
+        while ((n = fread(buf, 1, sizeof(buf), f)) > 0) {
+            addLines(lines, cur, buf, n, first);
+            first = false;
         }
+        fclose(f);
     }
     if (!cur.empty()) {
         if (cur.back() == '\r') cur.pop_back();
         lines.push_back(cur);
     }
-    fclose(f);
     return lines;
 }
 
-bool writeFile(const std::wstring& path, const std::string& text) {
-    // Write to a temp file and swap it in, so a crash mid-write never leaves a half file.
+// Write to a temp file and swap it in, so a crash mid-write never leaves a half file.
+bool writeNow(const std::wstring& path, const std::string& text) {
     std::wstring tmp = path + L".tmp";
     FILE* f = _wfopen(tmp.c_str(), L"wb");
     if (!f) return false;
@@ -251,6 +277,122 @@ bool writeFile(const std::wstring& path, const std::string& text) {
     ok = fclose(f) == 0 && ok;
     if (!ok) { DeleteFileW(tmp.c_str()); return false; }
     return MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+}
+
+// ---- Writes off the game thread (0.11.1) ------------------------------------------------------------------------------
+// settings.ini was written on the game's frame, twice per change (Remember Options' keys, then the menu's): a temp file
+// and a swap each, which antivirus software can make take several milliseconds (8-11 ms with perf_log, as a hitch).
+// writeFileSoon hands the text to a short-lived thread; the newest text per file wins, so a change written twice in a
+// row reaches the disk once. Until it's there, readLines and fileExists give the new text, so a module that loads the
+// file meanwhile builds on it. A writeFile of the same file (another module's) supersedes it. The thread holds its own
+// reference to BogdyMenu.asi, so an unload or hot reload waits for the write. Not in the simulator: there it's writeFile.
+struct Pending {
+    std::string text;
+    uint64_t gen;
+};
+std::mutex g_wLock;  // g_pending, g_wGen, g_wRunning
+std::map<std::wstring, Pending> g_pending;
+uint64_t g_wGen = 0;
+bool g_wRunning = false;
+std::mutex g_wDisk;  // one write to disk at a time
+
+std::map<std::wstring, double> g_held;  // under g_wLock: files whose writes are dropped until then (holdFiles)
+bool heldLocked(const std::wstring& path) {
+    if (g_held.empty()) return false;
+    auto it = g_held.find(path);
+    return it != g_held.end() && now() < it->second;
+}
+
+bool pendingText(const std::wstring& path, std::string* text) {
+    std::lock_guard<std::mutex> lock(g_wLock);
+    if (g_pending.empty()) return false;
+    auto it = g_pending.find(path);
+    if (it == g_pending.end()) return false;
+    if (text) *text = it->second.text;
+    return true;
+}
+
+// Writes `path` if `gen` is still the newest text for it, then drops it from g_pending.
+void writePending(const std::wstring& path, const std::string& text, uint64_t gen) {
+    std::lock_guard<std::mutex> disk(g_wDisk);
+    {
+        std::lock_guard<std::mutex> lock(g_wLock);
+        auto it = g_pending.find(path);
+        if (it == g_pending.end() || it->second.gen != gen) return;  // replaced meanwhile: the newer one is written next
+    }
+    if (!writeNow(path, text)) log("could not write %s", toUtf8(path).c_str());
+    std::lock_guard<std::mutex> lock(g_wLock);
+    auto it = g_pending.find(path);
+    if (it != g_pending.end() && it->second.gen == gen) g_pending.erase(it);
+}
+
+bool writeFile(const std::wstring& path, const std::string& text) {
+    {
+        std::lock_guard<std::mutex> lock(g_wLock);
+        g_pending.erase(path);  // this text is newer than one still waiting
+        if (heldLocked(path)) return true;  // Reset Bogdy Menu moved it aside: dropped
+    }
+    std::lock_guard<std::mutex> disk(g_wDisk);
+    return writeNow(path, text);
+}
+
+#if defined(_WIN32)
+DWORD WINAPI writerMain(void* self) {
+    for (;;) {
+        std::wstring path;
+        std::string text;
+        uint64_t gen;
+        {
+            std::lock_guard<std::mutex> lock(g_wLock);
+            if (g_pending.empty()) {
+                g_wRunning = false;
+                break;
+            }
+            auto it = g_pending.begin();
+            path = it->first;
+            text = it->second.text;
+            gen = it->second.gen;
+        }
+        writePending(path, text, gen);
+    }
+    FreeLibraryAndExitThread(static_cast<HMODULE>(self), 0);
+    return 0;
+}
+#endif
+
+void writeFileSoon(const std::wstring& path, const std::string& text) {
+    uint64_t gen;
+    {
+        std::lock_guard<std::mutex> lock(g_wLock);
+        if (heldLocked(path)) return;  // Reset Bogdy Menu moved it aside: dropped
+        gen = ++g_wGen;
+        g_pending[path] = {text, gen};
+#if defined(_WIN32)
+        if (g_wRunning) return;  // the running writer takes it
+        HMODULE self = nullptr;
+        if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&writerMain), &self)) {
+            if (HANDLE t = CreateThread(nullptr, 64 * 1024, writerMain, self, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr)) {
+                g_wRunning = true;
+                CloseHandle(t);
+                return;
+            }
+            FreeLibrary(self);
+        }
+#endif
+    }
+    writePending(path, text, gen);  // no thread (or the simulator): now
+}
+
+void holdFiles(const std::vector<std::wstring>& paths, double seconds) {
+    {
+        std::lock_guard<std::mutex> lock(g_wLock);
+        const double until = now() + seconds;
+        for (const std::wstring& p : paths) {
+            g_held[p] = until;
+            g_pending.erase(p);
+        }
+    }
+    std::lock_guard<std::mutex> disk(g_wDisk);  // a write of one of them already under way ends before this returns
 }
 
 double now() {
@@ -264,6 +406,18 @@ double now() {
     return double(c.QuadPart) * inv;
 }
 
+// The game process's start time and id (woxa99, pull request #20): a hot reload of Bogdy Menu keeps it, a new run of
+// the game changes it, so state.ini can tell its own references from an earlier run's.
+const std::string& gameSessionId() {
+    static const std::string id = [] {
+        FILETIME start{}, exit{}, kernel{}, user{};
+        if (GetProcessTimes(GetCurrentProcess(), &start, &exit, &kernel, &user))
+            return fmt("%08lX%08lX-%lu", start.dwHighDateTime, start.dwLowDateTime, GetCurrentProcessId());
+        return std::string();
+    }();
+    return id;
+}
+
 // ---- Ini --------------------------------------------------------------------------------------
 bool Ini::load(const std::wstring& path) {
     kv.clear();
@@ -273,7 +427,12 @@ bool Ini::load(const std::wstring& path) {
         if (l.empty() || l[0] == '#' || l[0] == ';' || l[0] == '[') continue;
         size_t eq = l.find('=');
         if (eq == std::string::npos) continue;
-        set(trim(l.substr(0, eq)), trim(l.substr(eq + 1)));
+        std::string key = trim(l.substr(0, eq));
+        // Up to 0.10.1 Visuals saved settings.ini with "Bogdy Menu settings" as its header, with no # and no line break, so
+        // it stuck to the first key ("Bogdy Menu settingsvis_ped"), once more with every save: the key is read back as it was.
+        static const std::string kStuck = "Bogdy Menu settings";
+        while (key.size() > kStuck.size() && key.compare(0, kStuck.size(), kStuck) == 0) key.erase(0, kStuck.size());
+        set(key, trim(l.substr(eq + 1)));
     }
     return true;
 }
@@ -283,6 +442,13 @@ bool Ini::save(const std::wstring& path, const char* header) const {
     if (header) out += header;
     for (const auto& p : kv) out += p.first + "=" + p.second + "\n";
     return writeFile(path, out);
+}
+
+void Ini::saveSoon(const std::wstring& path, const char* header) const {
+    std::string out;
+    if (header) out += header;
+    for (const auto& p : kv) out += p.first + "=" + p.second + "\n";
+    writeFileSoon(path, out);
 }
 
 std::string Ini::get(const std::string& k, const std::string& def) const {
@@ -319,11 +485,16 @@ void Ini::seti(const std::string& k, int v) { set(k, fmt("%d", v)); }
 }  // namespace util
 
 // ---- pads -------------------------------------------------------------------------------------
-// ViceHook newer than 0.3.2 exports getPadState (XInput and, under emulator B, SDL 3 pads, merged); older builds don't,
-// so it is looked up, not linked, and XInput is read here instead (all four slots, merged the same way).
+// Every pad, merged (buttons OR-ed, so a pad seen two ways is still one press):
+//   ViceHook newer than 0.3.2 exports getPadState: XInput (Xbox pads, and whatever Steam Input or DS4Windows shows as
+//   one) and, under a layer with SDL3.dll, what the layer reads through it. Older builds don't, so it is looked up,
+//   not linked, and XInput is read here instead (all four slots, merged the same way).
+//   pads.cpp: PlayStation and Switch Pro pads, read by Bogdy Menu itself from HID, whatever the layer (0.10.2: before,
+//   those reached the menu only when the layer read them through SDL3.dll).
 namespace {
 typedef BOOL(WINAPI* GetPadStateFn)(util::Pad*);
 typedef DWORD(WINAPI* XInputGetStateFn)(DWORD, XINPUT_STATE*);
+int g_padFamily = 0;  // util::padFamily
 void mergeStick(SHORT& x, SHORT& y, SHORT nx, SHORT ny) {
     if (std::abs(int(nx)) + std::abs(int(ny)) > std::abs(int(x)) + std::abs(int(y))) x = nx, y = ny;
 }
@@ -344,10 +515,9 @@ bool util::padState(Pad* out) {
         }
     }
     *out = Pad{};
-    if (hook) return hook(out) != FALSE;
-    if (!xinput) return false;
     bool any = false;
-    for (DWORD i = 0; i < 4; ++i) {
+    if (hook) any = hook(out) != FALSE;
+    for (DWORD i = 0; !hook && xinput && i < 4; ++i) {
         XINPUT_STATE s{};
         if (xinput(i, &s) != ERROR_SUCCESS) continue;
         any = true;
@@ -358,5 +528,34 @@ bool util::padState(Pad* out) {
         mergeStick(out->lx, out->ly, g.sThumbLX, g.sThumbLY);
         mergeStick(out->rx, out->ry, g.sThumbRX, g.sThumbRY);
     }
+    const WORD fromHook = out->buttons;
+    Pad hid{};
+    int hidFamily = -1;
+    const bool hidAny = pads::readHid(&hid, &hidFamily);
+    if (hidAny) {
+        any = true;
+        out->buttons |= hid.buttons;
+        out->leftTrigger = std::max(out->leftTrigger, hid.leftTrigger);
+        out->rightTrigger = std::max(out->rightTrigger, hid.rightTrigger);
+        mergeStick(out->lx, out->ly, hid.lx, hid.ly);
+        mergeStick(out->rx, out->ry, hid.rx, hid.ry);
+    }
+    // Which labels the menu shows: the style of the pad a button was last pressed on. A press that came through
+    // XInput / SDL from a PlayStation or Switch pad (a remapper, or the layer's SDL) shows that pad's style too.
+    if (hid.buttons && hidFamily >= 0) g_padFamily = hidFamily;
+    else if (fromHook) g_padFamily = pads::connectedFamily();
+    // Once per route, the first button seen (Bogdy Menu's log says which way pads reach the menu).
+    static bool saidHook = false, saidHid = false;
+    if (fromHook && !saidHook) {
+        saidHook = true;
+        log("pads: menu buttons come through %s", hook ? "ViceHook (XInput, and the layer's SDL3 pads)" : "XInput");
+    }
+    if (hid.buttons && !saidHid) {
+        saidHid = true;
+        log("pads: menu buttons come from Bogdy Menu's own HID reader (%s pad)", hidFamily == 2 ? "Switch Pro" : "PlayStation");
+    }
+    if (any) pads::padSeen();
     return any;
 }
+
+int util::padFamily() { return g_padFamily; }

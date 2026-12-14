@@ -1,8 +1,15 @@
-// Bogdy Menu - version information. Bump it for every build you hand out, and add a CHANGELOG.md entry.
+// Bogdy Menu - version information. Bump these for every build you hand out, and add a CHANGELOG.md entry.
+// src/bogdymenu.rc includes this file too (0.12.0): the version info Windows shows for BogdyMenu.asi comes from here.
+#ifndef RC_INVOKED  // the resource compiler reads only the #defines
 #pragma once
+#endif
 
-#define BOGDY_MENU_VERSION_STRING "0.3.1"
-#define BOGDY_MENU_CREDIT         "Bogdy Menu by ByBogdy (MIT). Licences and credits: NOTICE"
+#define MENU_NAME           "Bogdy Menu"
+#define MENU_VERSION_MAJOR  1
+#define MENU_VERSION_MINOR  0
+#define MENU_VERSION_PATCH  0
+#define MENU_VERSION_TAG    ""               // "alpha", "beta", "rc1", "" for a release
+#define MENU_VERSION_STRING "1.0.0"
 
 // The one game build every address-free native id in this plugin was checked against.
 #define MENU_GAME_BUILD     1794606036u      // Xbox Series 1.0.2.1 (game_scarlett_master.exe PE timestamp)

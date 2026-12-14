@@ -1,4 +1,4 @@
-// Bogdy Menu - Phone Remote (VIctory-AMD only): a small web page on your home network that presses menu rows.
+// Bogdy Menu - Remote Menu (VIctory-AMD only): a small web page on your home network that presses menu rows.
 //
 // Threads: the server thread only parses requests, queues allow-listed commands and hands out a state snapshot.
 // Everything that touches the game runs on the UI fiber (tick). Off by default; nothing runs while it is off.
@@ -15,6 +15,8 @@
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "bcrypt.lib")
 #endif
+
+namespace weather { bool applyName(const std::string& name); }  // weather.cpp
 
 namespace remote {
 #ifndef _WIN32
@@ -180,7 +182,7 @@ bool startServer() {
     findAddresses();
     if (g_addresses.empty()) {
         WSACleanup();
-        util::notify("Phone Remote: this PC has no home network address");
+        util::notify("Remote Menu: this PC has no home network address");
         return false;
     }
     g_address = std::max(0, std::min(g_address, int(g_addresses.size()) - 1));
@@ -202,7 +204,7 @@ bool startServer() {
         ioctlsocket(g_listen, FIONBIO, &nonblocking) != 0) {
         util::log("phone remote: could not listen on %s (error %d)", ip.c_str(), WSAGetLastError());
         stopServer();
-        util::notify("Phone Remote could not start");
+        util::notify("Remote Menu could not start");
         return false;
     }
     g_host = util::fmt("%s:%d", ip.c_str(), port);
@@ -224,7 +226,7 @@ ui::Item* row(const char* menu, const char* label) {
     for (int id = 0; id < ui::menuCount(); ++id) {
         if (ui::get(id).title != menu) continue;
         for (ui::Item& it : ui::get(id).items)
-            if (it.label == label) return &it;
+            if (it.key == label || it.label == i18n::tr(label)) return &it;  // labels are translated; key is English
     }
     return nullptr;
 }
@@ -246,12 +248,18 @@ void run(const remotecore::Command& c) {
     using remotecore::Cmd;
     switch (c.cmd) {
     case Cmd::God: press("Player", "God Mode"); break;
-    case Cmd::NeverWanted: press("Player", "Never Wanted"); break;
-    case Cmd::ClearWanted: press("Player", "Clear Wanted Level"); break;
+    case Cmd::NeverWanted: press("Wanted Level", "Never Wanted"); break;
+    case Cmd::ClearWanted: press("Wanted Level", "Clear Wanted Level"); break;
     case Cmd::Heal: press("Player", "Heal & Restore Vitals"); break;
-    case Cmd::Repair: press("Vehicle Options", "Instant Repair"); break;
+    case Cmd::Repair: press("Vehicle", "Instant Repair"); break;
     case Cmd::Hour: press("Time & Weather", "Time of Day", c.arg); break;
-    case Cmd::Weather: press("Time & Weather", "Weather", c.arg); break;
+    case Cmd::Weather: {
+        // The page's list, in its order (remote_page.inc).
+        static const char* const kPage[] = {"am_sunny", "am_clear", "am_highpressure", "am_mixed", "am_fog", "am_veryfoggy",
+                                            "am_heavyrain", "am_thunder_storm", "am_thunder_lightning", "am_thunder_storm", "am_hurricane"};
+        if (c.arg >= 0 && c.arg < 11) weather::applyName(kPage[c.arg]);
+        break;
+    }
     case Cmd::Slow: press("Time & Weather", "Slow Motion Preset", c.arg); break;
     case Cmd::SceneApply: scenes::apply(c.arg); break;
     case Cmd::SceneSave: scenes::save(c.arg); break;
@@ -293,8 +301,8 @@ void tick(double now) {
         g_since = now;
         if (g_on) {
             const std::string s = util::fmt("{\"fps\":%.1f,\"lang\":\"%s\",\"god\":%s,\"neverwanted\":%s,\"freecam\":%s,\"playing\":%s,\"points\":%d}",
-                                            g_fps, i18n::lang() == i18n::Spanish ? "es" : "en", flag("Player", "God Mode") ? "true" : "false",
-                                            flag("Player", "Never Wanted") ? "true" : "false",
+                                            g_fps, i18n::language().rfind("es", 0) == 0 ? "es" : "en", flag("Player", "God Mode") ? "true" : "false",
+                                            flag("Wanted Level", "Never Wanted") ? "true" : "false",
                                             flag("Cinema Camera", "Detached Freecam") ? "true" : "false",
                                             cinema::playing() ? "true" : "false", cinema::points());
             AcquireSRWLockExclusive(&g_lock);
@@ -331,16 +339,17 @@ void draw() {
             c = e;
         }
     ui::rect(x, y + h, w, ui::PY(44), 0x0D0D10F0);
-    ui::text(i18n::tr("Scan with your phone (same Wi-Fi)"), x + w * 0.5f, y + h + ui::PY(13), 0.0125f, 0xC9A961FF, 1);
+    ui::text(i18n::tr("Scan with your phone (same Wi-Fi)"), x + w * 0.5f, y + h + ui::PY(13), 0.0125f, 0xFF2D95FF, 1);
     ui::text("http://" + g_host, x + w * 0.5f, y + h + ui::PY(31), 0.0115f, 0xECE9E2FF, 1);
 }
 
 int buildMenu() {
-    g_menu = ui::create("Phone Remote", "remote");
+    g_menu = ui::create("Remote Menu", "remote");
     ui::get(g_menu).rebuild = [](ui::Menu& m) {
-        m.toggle("Phone Remote On", &g_on,
+        m.toggle("Remote Menu On", &g_on,
                  "A control page for your phone on your home Wi-Fi: no app, no internet. If Windows asks, allow it (private network recommended).",
                  [] { set(g_on); ui::refresh(); });
+        m.noSave();  // a server never starts by itself
         m.toggle("Show QR Code", &g_showQr, "Hides by itself when a phone connects. Anyone who scans it can control the game.");
         if (g_on && g_addresses.size() > 1)
             m.list("Network Address", &g_address, g_addresses, "Change it if the phone can't connect (VPN or virtual adapters).",

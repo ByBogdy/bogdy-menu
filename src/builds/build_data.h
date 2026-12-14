@@ -1,4 +1,4 @@
-// Bogdy Menu - what one game build needs: the numbers that change from build to build.
+// Kerosene - what one game build needs: the numbers that change from build to build.
 //
 // Only engine adapters read these. A feature names a setting (engine::combat::Flag::AlwaysFight); the table
 // says what id that is in this build. -1 means "not known for this build": the adapter skips it.

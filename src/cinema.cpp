@@ -63,6 +63,7 @@ int buildMenu() {
     const int id = ui::create("Cinema Camera", "cinema");
     ui::get(id)
         .toggle("Detached Freecam", freecam::wantFlag(), "Turn this on, fly to a shot and mark it. WASD move, mouse look, Z/X zoom.")
+        .noSave()
         .action("Mark Camera Point", "Saves where the camera is, where it looks and its zoom.", [] { addPoint(); })
         .val([] { return util::fmt("%d", points()); })
         .action("Play Camera Path", "Flies through the points. Needs 2 or more.", [] { play(); })

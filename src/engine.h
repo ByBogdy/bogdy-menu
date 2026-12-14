@@ -1,4 +1,4 @@
-// Bogdy Menu - engine: everything a feature needs from the game, in the menu's own words and types.
+// Bogdy Menu - engine: everything a feature needs from the game, in Bogdy Menu's own words and types.
 //
 // The one rule: a feature that includes "core.h" + "engine.h" (and not "menu.h") cannot see the hook's
 // natives, ids or types, so it keeps working when the hook or the game build changes. Only an engine adapter
@@ -74,7 +74,7 @@ bool exists(Handle e);
 bool isPed(Handle e);
 bool isDead(Handle e);
 Vec3 position(Handle e);
-float heading(Handle e);                            // the game's own unit (radians in this game)
+float heading(Handle e);                            // the game's own unit (radians in the game)
 void setHeading(Handle e, float h);
 Vec3 offset(Handle e, float right, float forward, float up);  // a point relative to the entity
 float speed(Handle e);                              // m/s
@@ -90,6 +90,7 @@ uint64_t model(Handle e);                           // the game's 64-bit model k
 bool damagedByAnyPed(Handle e);
 bool damagedBy(Handle victim, Handle attacker);
 void clearDamage(Handle e);                         // forget who last hurt it
+void shieldFrom(Handle e, uint32_t side);           // nobody in that relationship group can hurt it
 }  // namespace entity
 
 // ---- peds ------------------------------------------------------------------------------------
@@ -103,6 +104,8 @@ bool isFleeing(Handle p);
 bool inCombatWith(Handle p, Handle target);
 bool isDown(Handle p);                              // dead or out of a fight (this build's rules: builds/)
 Handle vehicleUsing(Handle p);                      // in it, or getting in or out
+bool isKilled(Handle p);                            // dead as this build leaves them: flagged dead, or at or below down health
+bool inAnyVehicle(Handle p);                        // sitting in one now (IS_PED_IN_ANY_VEHICLE, as Freeze World uses it)
 
 // Behaviour
 void ignoreEvents(Handle p);                        // no reacting to fear and shock events; keep our task
@@ -121,11 +124,18 @@ void standStill(Handle p);
 void leaveVehicle(Handle p);
 bool putInVehicle(Handle p, Handle vehicle, int seat);
 void registerTarget(Handle p, Handle target);       // tells a fighting ped about another enemy
+Handle currentTarget(Handle p);                     // who it is after right now (combat or the law's chase), or none
+void forgetTarget(Handle p, Handle target);         // takes target off its list of enemies
+bool facing(Handle p, Handle other, float degrees); // other is within that cone in front of it
 void clearDefensiveArea(Handle p);
 
 // Sides and groups
 uint32_t side(Handle p);                            // relationship group hash
 void setSide(Handle p, uint32_t side);
+void setHomeSide(Handle p, uint32_t side);          // the group the game puts it back in (default: the model's own)
+void stripLaw(Handle p);                            // no police, guard or bounty role: it reports, arrests and chases no one
+uint32_t homeSide(Handle p);
+bool canSee(Handle p, Handle target);               // in its fight, it can see that target
 int relationTo(Handle p, Handle other);
 Handle groupOf(Handle leader);                      // none while the game has taken the group away
 bool inGroup(Handle p, Handle group);
@@ -139,6 +149,24 @@ bool seatFree(Handle v, int seat);
 Handle pedInSeat(Handle v, int seat);
 }  // namespace vehicle
 
+// ---- the game's own map blips (minimap and pause map) ----------------------------------------
+// A blip is an int handle, 0 for none. Styles, icons and modifiers are the game's names as util::joaat hashes
+// (blip_style_enemy, blip_npc, blip_modifier_pulse_forever ...: research/map/BLIPS.md). The game checks every
+// handle, so a stale one is harmless; it removes a blip that follows an entity when that entity goes.
+namespace blips {
+bool available();                                   // every native below is in the running game
+int addAt(Vec3 at, uint32_t style);                 // a blip at a point (tested in game)
+bool attach(int& blip, Handle e);                   // make it follow e (tested); the handle may change
+void setIcon(int blip, uint32_t icon);              // the icon drawn (tested); 0 is ignored
+bool setScale(int blip, float scale);               // 1 = the style's size (not yet tested)
+bool addModifier(int blip, uint32_t modifier);      // pulse, hidden ... (not yet tested)
+void setPriority(int blip, int priority);           // draw order on the map, higher on top (queued by the game; any int)
+bool moveTo(int blip, Vec3 at);                     // SET_BLIP_COORDS (tested): for blips that aren't pinned
+bool exists(int blip);
+Vec3 position(int blip);
+void remove(int& blip);                             // and sets it to 0 (tested)
+}  // namespace blips
+
 // ---- models (worker) -------------------------------------------------------------------------
 namespace assets {
 bool loadModel(uint64_t key, int timeoutMs);        // worker
@@ -147,7 +175,7 @@ bool createPed(uint64_t key, Vec3 at, float heading, Handle* out);  // worker
 }  // namespace assets
 
 // ---- combat settings -------------------------------------------------------------------------
-// the menu's names for the game's combat settings. Each build table maps them to that build's ids;
+// Bogdy Menu's names for the game's combat settings. Each build table maps them to that build's ids;
 // a setting the running build has no id for is skipped, never guessed.
 namespace combat {
 enum class Flag : uint8_t {
@@ -158,7 +186,8 @@ enum class Flag : uint8_t {
     OpenCombatWhenDefensiveAreaIsReached, PermitChargeBeyondDefensiveArea, QuitWhenTargetFleesInteractionFight,
     SwitchToAdvanceIfCantFindCover, UseCover, UseVehicle, FleeIfAnyPassengerDamagedByTarget, WaitToFleeUntilSiege,
     WaitToFleeUntilBreach, CanShootFromBoat, AllowFleeAsAmbientBoatOwner,
-    FleeIfAmbientAndInDifferentInteriorThanTarget, IntimidatedWhenDisarmed,
+    FleeIfAmbientAndInDifferentInteriorThanTarget, IntimidatedWhenDisarmed, CanArrest, CanExecuteTarget,
+    UseSweptSphereFriendlyBlockingDetection,
     Count
 };
 enum class Float : uint8_t {

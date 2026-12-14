@@ -12,8 +12,8 @@ rem Started from PowerShell 7, Windows PowerShell would inherit its module path 
 set "PSModulePath="
 
 set "VER="
-for /f "tokens=3" %%V in ('findstr /c:"BOGDY_MENU_VERSION_STRING" src\version.h') do set "VER=%%~V"
-if not defined VER (echo Could not read BOGDY_MENU_VERSION_STRING from src\version.h & goto fail)
+for /f "tokens=3" %%V in ('findstr /c:"MENU_VERSION_STRING" src\version.h') do set "VER=%%~V"
+if not defined VER (echo Could not read MENU_VERSION_STRING from src\version.h & goto fail)
 echo Bogdy Menu %VER%
 
 cmd /d /c ""%~dp0build.bat" < nul"
@@ -25,6 +25,9 @@ if not exist "%VICEHOOK_DLL%" (
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch_vicehook.ps1 || goto fail
 )
 if not exist "%VICEHOOK_DLL%" (echo ViceHook.dll not found at %VICEHOOK_DLL% & goto fail)
+
+certutil -hashfile "%VICEHOOK_DLL%" SHA256 | findstr /i /x "f9925ee7590e8d06f4d4e8a0e1ea7922a268b86b993008e852df206a63cd406b" >nul
+if errorlevel 1 (echo ViceHook.dll is not the pinned build in NOTICE-SOURCES.txt & goto fail)
 
 set "NAME=BogdyMenu-%VER%-victory"
 set "STAGE=%~dp0dist\%NAME%"
@@ -41,10 +44,11 @@ copy /y NOTICE "%STAGE%\licenses\BogdyMenu-NOTICE.txt" >nul || goto fail
 copy /y sdk\vicehook\LICENSE "%STAGE%\licenses\ViceHook-LICENSE.txt" >nul || goto fail
 copy /y sdk\vicehook\NOTICE.md "%STAGE%\licenses\ViceHook-NOTICE.md" >nul || goto fail
 copy /y release\NOTICE-THIRD-PARTY.txt "%STAGE%\licenses\NOTICE-THIRD-PARTY.txt" >nul || goto fail
+copy /y release\THIRD-PARTY.txt "%STAGE%\licenses\THIRD-PARTY.txt" >nul || goto fail
 copy /y release\INSTALL-bogdy.txt "%STAGE%\INSTALL.txt" >nul || goto fail
 powershell -NoProfile -Command "$p='%STAGE%\INSTALL.txt'; [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace('{VERSION}','%VER%'))" || goto fail
 
-tar -a -c -f "%~dp0dist\%NAME%.zip" -C "%STAGE%" INSTALL.txt NOTICE.txt CHANGELOG.md mods licenses || goto fail
+"%SystemRoot%\System32\tar.exe" -a -c -f "%~dp0dist\%NAME%.zip" -C "%STAGE%" INSTALL.txt NOTICE.txt CHANGELOG.md mods licenses || goto fail
 powershell -NoProfile -Command "$fs=[IO.File]::OpenRead('%~dp0dist\%NAME%.zip'); $h=-join ([Security.Cryptography.SHA256]::Create().ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }); $fs.Dispose(); [IO.File]::WriteAllText('%~dp0dist\%NAME%.zip.sha256', $h + '  %NAME%.zip'); 'dist\%NAME%.zip  sha256:' + $h" || goto fail
 echo Made dist\%NAME%.zip
 exit /b 0

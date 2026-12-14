@@ -1,7 +1,7 @@
-# the menu's layers
+# Bogdy Menu's layers
 
 ```
-features (bodyguards.cpp, ...)      what the menu does: plain C++, the menu's own words and types
+features (bodyguards.cpp, ...)      what the menu does: plain C++, Bogdy Menu's own words and types
    |  core.h + engine.h only
 engine.h                            the interface: everything a feature needs from the game
    |

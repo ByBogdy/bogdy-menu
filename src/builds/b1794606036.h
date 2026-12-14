@@ -1,4 +1,4 @@
-// Bogdy Menu - build 1794606036: Xbox Series 1.0.2.1 (game_scarlett_master.exe).
+// Kerosene - build 1794606036: Xbox Series 1.0.2.1 (game_scarlett_master.exe).
 //
 // Combat ids are the game's own enum values, read from its executable (tools/re/combat/README.md):
 // BehaviourFlags table at 0x62E6B10, CombatFloats beside it. Verified in game 2026-12-03 (bg state).
@@ -46,6 +46,9 @@ inline BuildData b1794606036() {
     d[Flag::AllowFleeAsAmbientBoatOwner] = 144;
     d[Flag::FleeIfAmbientAndInDifferentInteriorThanTarget] = 145;
     d[Flag::IntimidatedWhenDisarmed] = 161;
+    d[Flag::CanArrest] = 13;
+    d[Flag::CanExecuteTarget] = 22;
+    d[Flag::UseSweptSphereFriendlyBlockingDetection] = 113;  // hold fire while a friend is in the way
 
     d[Float::BulletReactionChance] = 7;
     d[Float::ChanceOfLastManFleeFromCombat] = 8;
